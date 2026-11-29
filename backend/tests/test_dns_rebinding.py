@@ -26,7 +26,9 @@ class _RecordingClient:
 
     async def request(self, method, url, **kwargs):
         self.calls.append({"method": method, "url": str(url), **kwargs})
-        return httpx.Response(200, text="ok")
+        # Mirror httpx: the response carries the request it was made with, whose
+        # URL is the pinned IP (that is what callers would wrongly see).
+        return httpx.Response(200, text="ok", request=httpx.Request(method, url))
 
 
 def test_request_is_pinned_to_validated_ip(monkeypatch):
@@ -49,6 +51,45 @@ def test_request_is_pinned_to_validated_ip(monkeypatch):
     # The hostname is preserved for routing and TLS certificate verification.
     assert call["headers"]["Host"] == "rebind.example.com"
     assert call["extensions"] == {"sni_hostname": "rebind.example.com"}
+
+
+def test_response_url_keeps_real_host_not_pinned_ip(monkeypatch):
+    # Finding 1 review follow-up: the connection is pinned to the IP, but the
+    # response URL must still read as the real hostname. Everything downstream
+    # (run_audit, the origin for robots.txt/sitemap, broken-link resolution, and
+    # the report's URL) is built from response.url, so if it were the pinned IP
+    # the Host would be wrong on follow-up requests and the report would show an
+    # IP. This test fails if the IP leaks into response.url.
+    async def fake_resolve(host):
+        return {"8.8.8.8"}
+
+    monkeypatch.setattr("app.core.url_guard._resolve", fake_resolve)
+
+    client = _RecordingClient()
+    resp = run(safe_get(client, "https://seo.example.com/page?q=1"))
+
+    # Connection still went to the validated IP (pinning intact)...
+    assert "8.8.8.8" in client.calls[0]["url"]
+    # ...but callers see the real hostname URL, not the IP.
+    assert str(resp.url) == "https://seo.example.com/page?q=1"
+    assert "8.8.8.8" not in str(resp.url)
+
+
+def test_dual_stack_host_pins_to_ipv4(monkeypatch):
+    # Finding 1 review follow-up: a host with both IPv4 and IPv6 must be pinned
+    # to the IPv4 address — the container has no IPv6 route, and a plain
+    # sorted(ips)[0] would pick the IPv6 address and the connection would hang.
+    async def fake_resolve(host):
+        return {"2606:2800:21f:cb07:6820:80da:af6b:8b2c", "93.184.215.14"}
+
+    monkeypatch.setattr("app.core.url_guard._resolve", fake_resolve)
+
+    client = _RecordingClient()
+    run(safe_get(client, "https://dual.example.com/"))
+
+    call = client.calls[0]
+    assert "93.184.215.14" in call["url"]
+    assert "2606:2800" not in call["url"]
 
 
 def test_pinned_request_still_blocks_internal_resolution(monkeypatch):
