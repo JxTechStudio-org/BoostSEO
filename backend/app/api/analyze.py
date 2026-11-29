@@ -4,49 +4,15 @@ import tempfile
 from datetime import date
 from urllib.parse import urlparse
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
 from starlette.background import BackgroundTask
 
+from app.core import audit_cache
 from app.services.fetcher import fetch_and_audit
 from app.services.pdf_report import build_pdf
 
 router = APIRouter()
-
-
-# The audit payload the page shows. The PDF is rendered from exactly this, so the
-# shape is validated here and a malformed body is rejected with 422 rather than
-# crashing the PDF build.
-class Check(BaseModel):
-    name: str
-    status: str
-    message: str = ""
-    category: str = ""
-    value: str = ""
-    weight: int = 0
-
-
-class Category(BaseModel):
-    name: str
-    score: int
-    checks: list[Check]
-
-
-class AuditMeta(BaseModel):
-    checks_total: int
-    checks_passed: int
-    checks_warned: int
-    checks_failed: int
-    response_time_ms: int
-
-
-class AuditResult(BaseModel):
-    url: str
-    score: int
-    summary: str = ""
-    categories: list[Category]
-    meta: AuditMeta
 
 
 def _report_filename(url: str) -> str:
@@ -57,22 +23,32 @@ def _report_filename(url: str) -> str:
 
 @router.get("/analyze")
 async def analyze_endpoint(url: str) -> dict:
-    """Fetch ``url`` and return the full SEO audit as JSON."""
-    return await fetch_and_audit(url)
+    """Fetch ``url``, store the result, and return the audit plus its report id.
 
-
-@router.post("/download-pdf")
-async def download_pdf(result: AuditResult) -> FileResponse:
-    """Build a PDF from the audit result the page is showing.
-
-    The frontend posts back the exact result it displayed, so the PDF always
-    matches what the user saw — there is no second audit and no cached copy that
-    could expire or drift. The download also can't be thrown off by editing the
-    URL field afterwards, since it carries the result, not a URL. Each request
-    writes to its own temp file, deleted after the response is sent, and the
-    download is named after the site's domain and the report date.
+    The ``report_id`` lets the download render this exact server-produced result
+    (see /download-pdf), so the PDF always matches what the user saw.
     """
-    data = result.model_dump()
+    result = await fetch_and_audit(url)
+    result["report_id"] = audit_cache.store_result(result)
+    return result
+
+
+@router.get("/download-pdf")
+async def download_pdf(report_id: str) -> FileResponse:
+    """Build the PDF from the stored result identified by ``report_id``.
+
+    The report is rendered only from a result the server itself produced and
+    stored, looked up by id — never from numbers sent by the caller. That keeps
+    the PDF identical to the analysis the user saw and makes it impossible to
+    fabricate a BoostSEO-branded report with made-up scores. It also ties the
+    download to that result, not a URL, so editing the URL field afterwards can't
+    change the report. An expired or unknown id returns 404 (run the audit again)
+    instead of re-auditing. Each request writes to its own temp file, deleted
+    after the response is sent, and the download is named after the site's domain.
+    """
+    data = audit_cache.get_result(report_id)
+    if data is None:
+        raise HTTPException(status_code=404, detail="Report expired. Please run the audit again.")
     fd, file_path = tempfile.mkstemp(prefix="seo_report_", suffix=".pdf")
     os.close(fd)
     try:

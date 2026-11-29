@@ -95,6 +95,7 @@ const miniScoreColor = (score) => {
 const Home = () => {
     const [url, setUrl] = useState('');
     const [data, setData] = useState(null);
+    const [reportId, setReportId] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
     const [downloading, setDownloading] = useState(false);
@@ -105,10 +106,14 @@ const Home = () => {
         setLoading(true);
         setError(null);
         setData(null);
+        setReportId(null);
         setDownloadMsg(null);
         try {
             const response = await axios.get(`/api/analyze?url=${encodeURIComponent(url.trim())}`);
             setData(response.data);
+            // The server issues this id for the exact result it just produced;
+            // the download uses it so the PDF can only be a real analysis.
+            setReportId(response.data.report_id);
         } catch {
             setError('Unable to analyze the URL. Make sure it is publicly accessible and starts with https://');
         }
@@ -116,14 +121,13 @@ const Home = () => {
     };
 
     const handleDownload = async () => {
-        if (!data) return;
+        if (!reportId) return;
         setDownloading(true);
         setDownloadMsg(null);
         try {
-            // Send the exact result shown on screen, so the PDF always matches it.
-            const response = await axios.post(
-                '/api/download-pdf',
-                data,
+            // Download by the server-issued id, so the PDF is the stored analysis.
+            const response = await axios.get(
+                `/api/download-pdf?report_id=${encodeURIComponent(reportId)}`,
                 { responseType: 'blob' }
             );
             // Keep the server's domain+date filename (Content-Disposition).
@@ -139,8 +143,17 @@ const Home = () => {
             link.remove();
             window.URL.revokeObjectURL(blobUrl);
             setDownloadMsg({ type: 'success', text: 'Report downloaded.' });
-        } catch {
-            setDownloadMsg({ type: 'error', text: 'Download failed. Please try again.' });
+        } catch (err) {
+            // The stored result lives for a while then expires; once it is gone
+            // the server returns 404 rather than re-auditing, so ask the user to
+            // run the audit again.
+            const expired = err?.response?.status === 404;
+            setDownloadMsg({
+                type: 'error',
+                text: expired
+                    ? 'This report expired. Please run the audit again.'
+                    : 'Download failed. Please try again.',
+            });
         }
         setDownloading(false);
     };

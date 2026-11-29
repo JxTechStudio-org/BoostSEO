@@ -27,10 +27,20 @@ _SAMPLE = {
 }
 
 
+async def _fake_fetch(url):
+    return dict(_SAMPLE)
+
+
+def _report_id(monkeypatch):
+    monkeypatch.setattr(analyze, "fetch_and_audit", _fake_fetch)
+    return client.get("/analyze", params={"url": "example.com"}).json()["report_id"]
+
+
 def test_download_pdf_uses_temp_file_not_fixed_name(tmp_path, monkeypatch):
     # run from an empty cwd and confirm no fixed file is created there
     monkeypatch.chdir(tmp_path)
-    r = client.post("/download-pdf", json=_SAMPLE)
+    report_id = _report_id(monkeypatch)
+    r = client.get("/download-pdf", params={"report_id": report_id})
     assert r.status_code == 200
     assert r.content[:4] == b"%PDF"
     assert not os.path.exists(tmp_path / "SEO_Detailed_Report.pdf")
@@ -38,6 +48,8 @@ def test_download_pdf_uses_temp_file_not_fixed_name(tmp_path, monkeypatch):
 
 def test_download_pdf_removes_temp_file_when_build_fails(tmp_path, monkeypatch):
     # If building the PDF raises, the temp file must not be left on disk.
+    report_id = _report_id(monkeypatch)
+
     def _boom(data, path):
         raise RuntimeError("render failed")
 
@@ -52,6 +64,6 @@ def test_download_pdf_removes_temp_file_when_build_fails(tmp_path, monkeypatch):
 
     monkeypatch.setattr(analyze.tempfile, "mkstemp", _mkstemp)
 
-    r = err_client.post("/download-pdf", json=_SAMPLE)
+    r = err_client.get("/download-pdf", params={"report_id": report_id})
     assert r.status_code == 500
     assert glob.glob(str(tmp_path / "seo_report_*.pdf")) == []
