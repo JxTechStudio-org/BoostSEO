@@ -55,7 +55,6 @@ app/
   core/              # shared helpers
     url_guard.py     #   SSRF protection (validate + pin DNS)
     rate_limit.py    #   per-client rate limiting
-    audit_cache.py   #   short-lived store for audit results
     constants.py     #   shared constants and CORS configuration
 tests/               # pytest suite
 ```
@@ -69,20 +68,19 @@ Base URL in production: `https://boostseo.jxtechstudio.com/api`
 Fetches the page and returns the full SEO audit as JSON.
 
 - Query parameter: `url` (required) — the website to audit.
-- Response: `score`, `summary`, `categories` (each with its `checks`), `meta`
-  (passed / warned / failed counts and response time), and a `report_id`.
-- The `report_id` identifies this exact result so the PDF can be downloaded for
-  it without running the audit again.
+- Response: `score`, `summary`, `categories` (each with its `checks`), and
+  `meta` (passed / warned / failed counts and response time).
 
-### GET /download-pdf
+### POST /download-pdf
 
-Returns a PDF report for a result produced by `/analyze`.
+Returns a PDF report built from an audit result.
 
-- Query parameter: `report_id` (required) — the id returned by `/analyze`.
-- Rendering the stored result keeps the PDF identical to what the screen showed
-  and ties the download to that result rather than to a URL.
-- If the result has expired the endpoint returns `404`; run the audit again to
-  get a fresh `report_id`.
+- Body: the audit result as returned by `/analyze` (validated against the audit
+  schema; a malformed body returns `422`).
+- The PDF is rendered from exactly the result sent, so it always matches what the
+  page showed — there is no second audit and no cached copy that could drift. The
+  download carries the result, not a URL, so changing the URL field afterwards
+  can't change the report.
 
 ### GET /comments
 
