@@ -15,24 +15,45 @@ LINE_H = 11                              # height of one wrapped line
 # The same guides shown on the site (frontend/src/resources). Mirror the titles
 # and links here so the report points readers to the existing educational
 # content instead of duplicating it. Update SITE_URL if the domain changes.
+# Each guide lists the check categories it helps with, so the report shows only
+# the guides that match the issues this site actually had (see _relevant_guides)
+# instead of the same three every time.
 SITE_URL = "https://boostseo.jxtechstudio.com"
 SEO_GUIDES = [
     {
         "title": "The Complete Technical SEO Checklist",
         "desc": "The 21 technical checks that most commonly break a site's search visibility, and how to fix each one.",
         "url": f"{SITE_URL}/resources/technical-seo-checklist",
+        "categories": {"Technical", "Crawlability", "Content"},
     },
     {
         "title": "Meta Tags Guide: Title, Description & Open Graph",
         "desc": "What each meta tag does, the length limits that matter, and good vs. bad examples.",
         "url": f"{SITE_URL}/resources/meta-tags-guide",
+        "categories": {"Meta & Social"},
     },
     {
         "title": "How to Improve Page Speed (Without a Rebuild)",
         "desc": "The highest-impact, lowest-effort fixes for slow pages, in the order to do them.",
         "url": f"{SITE_URL}/resources/page-speed-guide",
+        "categories": {"Performance"},
     },
 ]
+
+
+def _relevant_guides(data: dict) -> list[dict]:
+    """Return the guides that address the categories with actual issues.
+
+    A category counts only when it has a Failed or Warning check, so a report
+    links to the guides that match this site's problems instead of listing the
+    same three every time. A clean report (no issues) returns no guides.
+    """
+    problem_categories = {
+        cat["name"]
+        for cat in data["categories"]
+        if any(c["status"] in ("Failed", "Warning") for c in cat["checks"])
+    }
+    return [g for g in SEO_GUIDES if g["categories"] & problem_categories]
 
 
 def _draw_watermark(c, width, height):
@@ -108,6 +129,9 @@ def build_pdf(data: dict, file_path: str) -> None:
         c.drawString(50, ty, line)
         ty -= 12
     c.drawString(50, ty, f"Generated: {date.today().isoformat()}")
+    ty -= 12
+    # Match the on-screen "Based on N checks" so the report and the site agree.
+    c.drawString(50, ty, f"Based on {meta['checks_total']} checks")
     ty -= 12
     for line in _wrap_text(data["summary"], "Helvetica", 9, meta_width):
         c.drawString(50, ty, line)
@@ -195,31 +219,38 @@ def build_pdf(data: dict, file_path: str) -> None:
 
         y -= 8
 
-    # ── SEO Guides: point readers to the site's existing guides ──────────────
-    new_page_if_needed(30 + len(SEO_GUIDES) * 34)
-    c.setFont("Helvetica-Bold", 11)
-    c.setFillColorRGB(0.1, 0.4, 0.7)
-    c.drawString(50, y, "SEO Guides — learn how to fix these")
-    c.setStrokeColorRGB(0.7, 0.7, 0.7)
-    c.line(50, y - 4, width - 50, y - 4)
-    y -= 18
-
-    for guide in SEO_GUIDES:
-        new_page_if_needed(34)
-        c.setFont("Helvetica-Bold", 9)
-        c.setFillColorRGB(0, 0, 0)
-        c.drawString(50, y, guide["title"])
-        y -= 12
-
-        c.setFont("Helvetica", 8)
-        c.setFillColorRGB(0.3, 0.3, 0.3)
-        for line in simpleSplit(guide["desc"], "Helvetica", 8, width - 100):
-            c.drawString(50, y, line)
-            y -= 10
-
-        c.setFont("Helvetica-Oblique", 8)
+    # ── SEO Guides: only the ones that match this site's issues ──────────────
+    guides = _relevant_guides(data)
+    if guides:
+        new_page_if_needed(30 + len(guides) * 34)
+        c.setFont("Helvetica-Bold", 11)
         c.setFillColorRGB(0.1, 0.4, 0.7)
-        c.drawString(50, y, guide["url"])
+        c.drawString(50, y, "SEO Guides — learn how to fix these")
+        c.setStrokeColorRGB(0.7, 0.7, 0.7)
+        c.line(50, y - 4, width - 50, y - 4)
         y -= 18
+
+        for guide in guides:
+            new_page_if_needed(34)
+            c.setFont("Helvetica-Bold", 9)
+            c.setFillColorRGB(0, 0, 0)
+            c.drawString(50, y, guide["title"])
+            y -= 12
+
+            c.setFont("Helvetica", 8)
+            c.setFillColorRGB(0.3, 0.3, 0.3)
+            for line in simpleSplit(guide["desc"], "Helvetica", 8, width - 100):
+                c.drawString(50, y, line)
+                y -= 10
+
+            # Draw the URL as a real clickable link, not just blue text: some PDF
+            # viewers (e.g. Preview) only follow a link when it carries a link
+            # annotation, so add one over the drawn URL.
+            c.setFont("Helvetica-Oblique", 8)
+            c.setFillColorRGB(0.1, 0.4, 0.7)
+            c.drawString(50, y, guide["url"])
+            link_w = stringWidth(guide["url"], "Helvetica-Oblique", 8)
+            c.linkURL(guide["url"], (50, y - 2, 50 + link_w, y + 9), relative=0)
+            y -= 18
 
     c.save()

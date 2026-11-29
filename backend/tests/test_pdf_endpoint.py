@@ -17,20 +17,21 @@ _SAMPLE = {
             {"name": "Title Tag", "status": "Passed", "message": "OK"},
         ]},
     ],
-    "meta": {"checks_passed": 1, "checks_warned": 0, "checks_failed": 0,
-             "response_time_ms": 5},
+    "meta": {"checks_total": 1, "checks_passed": 1, "checks_warned": 0,
+             "checks_failed": 0, "response_time_ms": 5},
 }
 
 
 async def _fake_fetch(url: str) -> dict:
-    return _SAMPLE
+    return dict(_SAMPLE)
 
 
 def test_download_pdf_uses_temp_file_not_fixed_name(tmp_path, monkeypatch):
     # run from an empty cwd and confirm no fixed file is created there
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(analyze_mod, "fetch_and_audit", _fake_fetch)
-    r = client.get("/download-pdf?url=example.com")
+    report_id = client.get("/analyze?url=example.com").json()["report_id"]
+    r = client.get(f"/download-pdf?report_id={report_id}")
     assert r.status_code == 200
     assert r.content[:4] == b"%PDF"
     assert not os.path.exists(tmp_path / "SEO_Detailed_Report.pdf")

@@ -4,7 +4,7 @@ import tempfile
 from datetime import date
 from urllib.parse import urlparse
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
@@ -23,24 +23,31 @@ def _report_filename(url: str) -> str:
 
 @router.get("/analyze")
 async def analyze_endpoint(url: str) -> dict:
-    """Fetch ``url``, cache the result, and return the full SEO audit as JSON."""
+    """Fetch ``url``, store the result, and return the audit plus its report id.
+
+    The ``report_id`` lets the download render this exact result (see
+    /download-pdf), so the PDF always matches what the screen showed.
+    """
     result = await fetch_and_audit(url)
-    audit_cache.set_result(url, result)
+    result["report_id"] = audit_cache.store_result(result)
     return result
 
 
 @router.get("/download-pdf")
-async def download_pdf(url: str) -> FileResponse:
-    """Build the PDF from the same result the screen showed.
+async def download_pdf(report_id: str) -> FileResponse:
+    """Build the PDF from the stored result identified by ``report_id``.
 
-    Reusing the cached audit keeps the PDF's numbers identical to the on-screen
-    report; if the cache has expired we re-run the audit as a fallback. Each
-    request writes to its own unique temp file, deleted after the response is
-    sent, and the download is named after the site's domain and the report date.
+    Rendering the stored result keeps the PDF's numbers identical to the audit
+    the user saw, and ties the download to that result rather than to a URL — so
+    editing the URL field afterwards can't change which site is reported. If the
+    result has expired we return 404 and ask the user to run the audit again,
+    instead of silently re-auditing and returning different numbers. Each request
+    writes to its own temp file, deleted after the response is sent, and the
+    download is named after the site's domain and the report date.
     """
-    data = audit_cache.get_result(url)
+    data = audit_cache.get_result(report_id)
     if data is None:
-        data = await fetch_and_audit(url)
+        raise HTTPException(status_code=404, detail="Report expired. Please run the audit again.")
     fd, file_path = tempfile.mkstemp(prefix="seo_report_", suffix=".pdf")
     os.close(fd)
     try:
@@ -53,6 +60,6 @@ async def download_pdf(url: str) -> FileResponse:
         raise
     return FileResponse(
         file_path,
-        filename=_report_filename(url),
+        filename=_report_filename(data["url"]),
         background=BackgroundTask(os.remove, file_path),
     )
