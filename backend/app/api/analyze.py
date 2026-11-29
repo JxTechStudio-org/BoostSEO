@@ -53,9 +53,9 @@ async def download_pdf(report_id: str) -> FileResponse:
     try:
         build_pdf(data, file_path)
     except Exception:
-        # On success the temp file is removed by the background task below; if
-        # building the PDF fails there is no response to attach that task to, so
-        # remove the empty temp file here before re-raising.
+        # On a successful response the temp file is removed by the background
+        # task below; if building the PDF fails there is no response to attach
+        # that task to, so remove the empty temp file here before re-raising.
         os.remove(file_path)
         raise
     return FileResponse(
