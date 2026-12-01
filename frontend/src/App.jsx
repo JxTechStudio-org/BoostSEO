@@ -235,7 +235,7 @@ const Home = () => {
                     >
                         Home
                     </Link>
-                    <Link to="/resources" className="text-gray-500 hover:text-blue-400 transition-colors">Guides</Link>
+                    <Link to="/guides" className="text-gray-500 hover:text-blue-400 transition-colors">Guides</Link>
                     <Link to="/about" className="text-gray-500 hover:text-blue-400 transition-colors">About</Link>
                     <Link to="/contact" className="text-gray-500 hover:text-blue-400 transition-colors">Contact</Link>
                     <Link to="/privacy-policy" className="text-gray-500 hover:text-blue-400 transition-colors">Privacy Policy</Link>
@@ -253,6 +253,7 @@ function App() {
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/guides" element={<Resources />} />
             <Route path="/resources" element={<Resources />} />
             <Route path="/resources/technical-seo-checklist" element={<TechnicalSeoChecklist />} />
             <Route path="/resources/meta-tags-guide" element={<MetaTagsGuide />} />
