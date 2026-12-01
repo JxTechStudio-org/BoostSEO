@@ -11,7 +11,7 @@ import asyncio
 import httpx
 import pytest
 
-from app.core.url_guard import UnsafeURLError, safe_get
+from app.core.url_guard import UnsafeURLError, safe_get, safe_stream_get
 
 
 def run(coro):
@@ -90,6 +90,61 @@ def test_dual_stack_host_pins_to_ipv4(monkeypatch):
     call = client.calls[0]
     assert "93.184.215.14" in call["url"]
     assert "2606:2800" not in call["url"]
+
+
+class _StreamResp:
+    def __init__(self, body=b"<html>ok</html>"):
+        self._body = body
+        self.is_redirect = False
+        self.headers = {}
+        self.encoding = "utf-8"
+
+    async def aiter_bytes(self):
+        yield self._body
+
+
+class _RecordingStreamClient:
+    """Stands in for an httpx client's .stream() and records the request."""
+
+    def __init__(self):
+        self.calls = []
+
+    def stream(self, method, url, **kwargs):
+        self.calls.append({"method": method, "url": str(url), **kwargs})
+
+        class _Ctx:
+            async def __aenter__(self_inner):
+                return _StreamResp()
+
+            async def __aexit__(self_inner, *exc):
+                return False
+
+        return _Ctx()
+
+
+def test_stream_get_is_pinned_to_validated_ip(monkeypatch):
+    # The streaming fetch used by the audit (task 4) must pin to the validated IP
+    # exactly like safe_get, so streaming the body can't reopen DNS rebinding.
+    async def fake_resolve(host):
+        return {"8.8.8.8"}
+
+    monkeypatch.setattr("app.core.url_guard._resolve", fake_resolve)
+
+    client = _RecordingStreamClient()
+    final_url, html = run(
+        safe_stream_get(client, "https://rebind.example.com/path?q=1", 5_000_000)
+    )
+    assert html == "<html>ok</html>"
+
+    call = client.calls[0]
+    # Connection goes to the validated IP, not the hostname (no re-resolution).
+    assert "8.8.8.8" in call["url"]
+    assert "rebind.example.com" not in call["url"]
+    assert "q=1" in call["url"]
+    # Hostname kept for routing and TLS; caller still sees the real URL.
+    assert call["headers"]["Host"] == "rebind.example.com"
+    assert call["extensions"] == {"sni_hostname": "rebind.example.com"}
+    assert final_url == "https://rebind.example.com/path?q=1"
 
 
 def test_pinned_request_still_blocks_internal_resolution(monkeypatch):
