@@ -4,15 +4,21 @@ import tempfile
 from datetime import date
 from urllib.parse import urlparse
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
 from app.core import audit_cache
+from app.core.rate_limit import RateLimiter, client_ip
 from app.services.fetcher import fetch_and_audit
 from app.services.pdf_report import build_pdf
 
 router = APIRouter()
+
+# Both endpoints fetch an external site, so they are expensive; cap each client
+# to 10 requests per minute to keep one caller from overloading the backend.
+_analyze_limiter = RateLimiter(max_calls=10, window_seconds=60)
+_pdf_limiter = RateLimiter(max_calls=10, window_seconds=60)
 
 
 def _report_filename(url: str) -> str:
@@ -22,19 +28,20 @@ def _report_filename(url: str) -> str:
 
 
 @router.get("/analyze")
-async def analyze_endpoint(url: str) -> dict:
+async def analyze_endpoint(url: str, request: Request) -> dict:
     """Fetch ``url``, store the result, and return the audit plus its report id.
 
     The ``report_id`` lets the download render this exact server-produced result
     (see /download-pdf), so the PDF always matches what the user saw.
     """
+    _analyze_limiter.check(client_ip(request))
     result = await fetch_and_audit(url)
     result["report_id"] = audit_cache.store_result(result)
     return result
 
 
 @router.get("/download-pdf")
-async def download_pdf(report_id: str) -> FileResponse:
+async def download_pdf(report_id: str, request: Request) -> FileResponse:
     """Build the PDF from the stored result identified by ``report_id``.
 
     The report is rendered only from a result the server itself produced and
@@ -46,6 +53,7 @@ async def download_pdf(report_id: str) -> FileResponse:
     instead of re-auditing. Each request writes to its own temp file, deleted
     after the response is sent, and the download is named after the site's domain.
     """
+    _pdf_limiter.check(client_ip(request))
     data = audit_cache.get_result(report_id)
     if data is None:
         raise HTTPException(status_code=404, detail="Report expired. Please run the audit again.")
