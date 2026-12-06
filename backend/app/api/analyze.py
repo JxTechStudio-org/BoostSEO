@@ -1,32 +1,54 @@
 """SEO analysis endpoints: live audit and downloadable PDF report."""
 import os
 import tempfile
+from datetime import date
+from urllib.parse import urlparse
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
+from app.core import audit_cache
 from app.services.fetcher import fetch_and_audit
 from app.services.pdf_report import build_pdf
 
 router = APIRouter()
 
 
+def _report_filename(url: str) -> str:
+    """Build the download filename from the site's domain and today's date."""
+    host = urlparse(url if url.startswith("http") else f"https://{url}").hostname or "report"
+    return f"SEO_Report_{host}_{date.today().isoformat()}.pdf"
+
+
 @router.get("/analyze")
 async def analyze_endpoint(url: str) -> dict:
-    """Fetch ``url`` and return the full SEO audit as JSON."""
-    return await fetch_and_audit(url)
+    """Fetch ``url``, store the result, and return the audit plus its report id.
+
+    The ``report_id`` lets the download render this exact server-produced result
+    (see /download-pdf), so the PDF always matches what the user saw.
+    """
+    result = await fetch_and_audit(url)
+    result["report_id"] = audit_cache.store_result(result)
+    return result
 
 
 @router.get("/download-pdf")
-async def download_pdf(url: str) -> FileResponse:
-    """Fetch ``url``, build a PDF report, and return it as a download.
+async def download_pdf(report_id: str) -> FileResponse:
+    """Build the PDF from the stored result identified by ``report_id``.
 
-    Each request writes to its own unique temp file, which is deleted after the
-    response is sent. This avoids the shared fixed filename that could leak one
-    user's report to another under concurrent requests.
+    The report is rendered only from a result the server itself produced and
+    stored, looked up by id — never from numbers sent by the caller. That keeps
+    the PDF identical to the analysis the user saw and makes it impossible to
+    fabricate a BoostSEO-branded report with made-up scores. It also ties the
+    download to that result, not a URL, so editing the URL field afterwards can't
+    change the report. An expired or unknown id returns 404 (run the audit again)
+    instead of re-auditing. Each request writes to its own temp file, deleted
+    after the response is sent, and the download is named after the site's domain.
     """
-    data = await fetch_and_audit(url)
+    data = audit_cache.get_result(report_id)
+    if data is None:
+        raise HTTPException(status_code=404, detail="Report expired. Please run the audit again.")
     fd, file_path = tempfile.mkstemp(prefix="seo_report_", suffix=".pdf")
     os.close(fd)
     try:
@@ -39,6 +61,6 @@ async def download_pdf(url: str) -> FileResponse:
         raise
     return FileResponse(
         file_path,
-        filename="SEO_Report.pdf",
+        filename=_report_filename(data["url"]),
         background=BackgroundTask(os.remove, file_path),
     )
