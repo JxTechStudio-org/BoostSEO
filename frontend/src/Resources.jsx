@@ -3,17 +3,17 @@ import { Link } from 'react-router-dom';
 
 const GUIDES = [
     {
-        path: '/resources/technical-seo-checklist',
+        path: '/guides/technical-seo-checklist',
         title: 'The Complete Technical SEO Checklist',
         desc: 'A practical, no-fluff checklist covering the 21 technical checks that most commonly break a site\'s search visibility — and how to fix each one.',
     },
     {
-        path: '/resources/meta-tags-guide',
+        path: '/guides/meta-tags-guide',
         title: 'Meta Tags Guide: Title, Description & Open Graph',
         desc: 'What each meta tag actually does, the length limits that matter, and real examples of good vs. bad tags.',
     },
     {
-        path: '/resources/page-speed-guide',
+        path: '/guides/page-speed-guide',
         title: 'How to Improve Page Speed (Without a Rebuild)',
         desc: 'The highest-impact, lowest-effort fixes for slow-loading pages, in the order you should actually do them.',
     },

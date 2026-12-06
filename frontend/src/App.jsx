@@ -312,10 +312,10 @@ function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
             <Route path="/guides" element={<Resources />} />
-            <Route path="/resources" element={<Resources />} />
-            <Route path="/resources/technical-seo-checklist" element={<TechnicalSeoChecklist />} />
-            <Route path="/resources/meta-tags-guide" element={<MetaTagsGuide />} />
-            <Route path="/resources/page-speed-guide" element={<PageSpeedGuide />} />
+
+            <Route path="/guides/technical-seo-checklist" element={<TechnicalSeoChecklist />} />
+            <Route path="/guides/meta-tags-guide" element={<MetaTagsGuide />} />
+            <Route path="/guides/page-speed-guide" element={<PageSpeedGuide />} />
             <Route path="*" element={<NotFound />} />
         </Routes>
     );
