@@ -1,4 +1,6 @@
 fastapi==0.162.4
+# Transitive dep of fastapi; 1.46 breaks it, so pin until fastapi supports the new API.
+opentelemetry-api==1.45.3
 uvicorn==0.54.0
 httpx==0.28.1
 beautifulsoup4==4.15.0
