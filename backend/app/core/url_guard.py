@@ -29,6 +29,10 @@ class UnsafeURLError(ValueError):
     """Raised when a URL points at a disallowed scheme or an internal address."""
 
 
+class PageTooLargeError(Exception):
+    """Raised when a fetched page exceeds the byte cap passed to safe_stream_get."""
+
+
 def _ip_is_blocked(ip_str: str) -> bool:
     ip = ipaddress.ip_address(ip_str)
     return (
@@ -152,3 +156,47 @@ async def safe_request(client, method: str, url: str, **kwargs):
 
 async def safe_get(client, url: str, **kwargs):
     return await safe_request(client, "GET", url, **kwargs)
+
+
+async def safe_stream_get(client, url: str, max_bytes: int, **kwargs) -> tuple[str, str]:
+    """Stream a GET with the same SSRF validation and IP pinning as safe_get, and
+    abort once the body passes ``max_bytes``.
+
+    Every hop (redirects included) is resolved once, checked, and pinned to a
+    validated IP, with the real hostname kept in the Host header and the TLS SNI,
+    so the connection can't be rebound to an internal address between the check
+    and the connect. The body is read in chunks and cut off as soon as it goes
+    over ``max_bytes`` (or its declared Content-Length does), so an oversized page
+    never gets loaded into memory whole. Returns ``(final_url, html)`` with the
+    real hostname, never the pinned IP.
+    """
+    kwargs.pop("follow_redirects", None)
+    headers = dict(kwargs.pop("headers", None) or {})
+    current = url
+    for _ in range(MAX_REDIRECTS + 1):
+        host, ips = await _validated_ips(current)
+        parsed = urlparse(current)
+        hop_headers = {**headers, "Host": _host_header(parsed)}
+        extensions = {"sni_hostname": host} if parsed.scheme == "https" else None
+        async with client.stream(
+            "GET",
+            _pin_to_ip(current, _pick_ip(ips)),
+            headers=hop_headers,
+            follow_redirects=False,
+            extensions=extensions,
+            **kwargs,
+        ) as resp:
+            if resp.is_redirect and "location" in resp.headers:
+                current = urljoin(current, resp.headers["location"])
+                continue
+            declared = resp.headers.get("content-length")
+            if declared and declared.isdigit() and int(declared) > max_bytes:
+                raise PageTooLargeError
+            body = bytearray()
+            async for chunk in resp.aiter_bytes():
+                body.extend(chunk)
+                if len(body) > max_bytes:
+                    raise PageTooLargeError
+            html = body.decode(resp.encoding or "utf-8", errors="replace")
+            return current, html
+    raise UnsafeURLError("Too many redirects")
