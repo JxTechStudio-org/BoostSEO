@@ -286,8 +286,14 @@ const Home = () => {
             {/* Footer */}
             <footer className="relative z-10 w-full py-6 text-center border-t border-white/5 bg-[#020617]/50 backdrop-blur-sm mt-auto">
                 <div className="flex justify-center flex-wrap gap-6 text-sm">
-                    <Link to="/" className="text-gray-500 hover:text-blue-400 transition-colors">Home</Link>
-                    <Link to="/resources" className="text-gray-500 hover:text-blue-400 transition-colors">Guides</Link>
+                    <Link
+                        to="/"
+                        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                        className="text-gray-500 hover:text-blue-400 transition-colors"
+                    >
+                        Home
+                    </Link>
+                    <Link to="/guides" className="text-gray-500 hover:text-blue-400 transition-colors">Guides</Link>
                     <Link to="/about" className="text-gray-500 hover:text-blue-400 transition-colors">About</Link>
                     <Link to="/contact" className="text-gray-500 hover:text-blue-400 transition-colors">Contact</Link>
                     <Link to="/privacy-policy" className="text-gray-500 hover:text-blue-400 transition-colors">Privacy Policy</Link>
@@ -305,10 +311,11 @@ function App() {
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-            <Route path="/resources" element={<Resources />} />
-            <Route path="/resources/technical-seo-checklist" element={<TechnicalSeoChecklist />} />
-            <Route path="/resources/meta-tags-guide" element={<MetaTagsGuide />} />
-            <Route path="/resources/page-speed-guide" element={<PageSpeedGuide />} />
+            <Route path="/guides" element={<Resources />} />
+
+            <Route path="/guides/technical-seo-checklist" element={<TechnicalSeoChecklist />} />
+            <Route path="/guides/meta-tags-guide" element={<MetaTagsGuide />} />
+            <Route path="/guides/page-speed-guide" element={<PageSpeedGuide />} />
             <Route path="*" element={<NotFound />} />
         </Routes>
     );

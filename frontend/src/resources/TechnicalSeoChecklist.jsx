@@ -54,7 +54,7 @@ const TechnicalSeoChecklist = () => {
             <div className="twinkling"></div>
 
             <div className="relative z-10 w-full max-w-3xl">
-                <Link to="/resources" className="text-blue-400 hover:text-blue-300 mb-8 inline-block transition-colors font-medium">
+                <Link to="/guides" className="text-blue-400 hover:text-blue-300 mb-8 inline-block transition-colors font-medium">
                     ← Back to Guides
                 </Link>
 

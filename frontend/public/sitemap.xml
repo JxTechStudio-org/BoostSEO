@@ -21,22 +21,22 @@
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://boostseo.jxtechstudio.com/resources</loc>
+    <loc>https://boostseo.jxtechstudio.com/guides</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://boostseo.jxtechstudio.com/resources/technical-seo-checklist</loc>
+    <loc>https://boostseo.jxtechstudio.com/guides/technical-seo-checklist</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://boostseo.jxtechstudio.com/resources/meta-tags-guide</loc>
+    <loc>https://boostseo.jxtechstudio.com/guides/meta-tags-guide</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://boostseo.jxtechstudio.com/resources/page-speed-guide</loc>
+    <loc>https://boostseo.jxtechstudio.com/guides/page-speed-guide</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
