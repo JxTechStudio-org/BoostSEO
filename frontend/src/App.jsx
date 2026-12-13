@@ -7,10 +7,10 @@ import PrivacyPolicy from './PrivacyPolicy';
 import About from './About';
 import Contact from './Contact';
 import NotFound from './NotFound';
-import Resources from './Resources';
-import TechnicalSeoChecklist from './resources/TechnicalSeoChecklist';
-import MetaTagsGuide from './resources/MetaTagsGuide';
-import PageSpeedGuide from './resources/PageSpeedGuide';
+import Guides from './pages/guides/Guides';
+import TechnicalSeoChecklist from './pages/guides/TechnicalSeoChecklist';
+import MetaTagsGuide from './pages/guides/MetaTagsGuide';
+import PageSpeedGuide from './pages/guides/PageSpeedGuide';
 import './App.css';
 
 // ── SVG icons ────────────────────────────────────────────────────────────────
@@ -311,7 +311,7 @@ function App() {
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-            <Route path="/guides" element={<Resources />} />
+            <Route path="/guides" element={<Guides />} />
 
             <Route path="/guides/technical-seo-checklist" element={<TechnicalSeoChecklist />} />
             <Route path="/guides/meta-tags-guide" element={<MetaTagsGuide />} />
