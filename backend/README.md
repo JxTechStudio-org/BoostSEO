@@ -65,22 +65,25 @@ Base URL in production: `https://boostseo.jxtechstudio.com/api`
 
 ### GET /analyze
 
-Fetches the page and returns the full SEO audit as JSON.
+Fetches the page, runs the audit, stores the result, and returns it as JSON.
 
 - Query parameter: `url` (required) — the website to audit.
-- Response: `score`, `summary`, `categories` (each with its `checks`), and
-  `meta` (passed / warned / failed counts and response time).
+- Response: `score`, `summary`, `categories` (each with its `checks`), `meta`
+  (passed / warned / failed counts and response time), and `report_id` — an id
+  for the stored result, used to download its PDF (see below).
+- Rate limited per client IP; exceeding the limit returns `429`.
 
-### POST /download-pdf
+### GET /download-pdf
 
-Returns a PDF report built from an audit result.
+Returns the PDF report for a stored audit result.
 
-- Body: the audit result as returned by `/analyze` (validated against the audit
-  schema; a malformed body returns `422`).
-- The PDF is rendered from exactly the result sent, so it always matches what the
-  page showed — there is no second audit and no cached copy that could drift. The
-  download carries the result, not a URL, so changing the URL field afterwards
-  can't change the report.
+- Query parameter: `report_id` (required) — the id returned by `/analyze`.
+- The PDF is built on the server from the stored result for that id, never from
+  data sent by the caller, so it always matches what the page showed and can't be
+  forged with made-up numbers.
+- Stored results expire and there is a cap on how many are kept, so an unknown or
+  expired `report_id` returns `404` — run `/analyze` again to get a fresh one.
+- Rate limited per client IP; exceeding the limit returns `429`.
 
 ### GET /comments
 
@@ -109,6 +112,17 @@ Sends a contact message. Body: `email`, `message`. (In progress.)
   no cross-origin access is allowed.
 - **Security headers** (HSTS and related) are set at the server-level nginx, not
   in this repository.
+
+## Future improvements
+
+- **Persist stored results.** Audit results are kept in memory, so they don't
+  survive a restart and aren't shared across multiple workers or instances. A
+  shared store such as Redis would fix both and let the PDF download scale past a
+  single worker.
+- **Lift the report cap.** The in-memory store keeps only the 512 most recent
+  results and drops the oldest beyond that; a persistent store would remove this
+  limit.
+- **Finish the contact endpoint** (`POST /contact`), currently in progress.
 
 ## Tests
 
