@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { Routes, Route, Link } from 'react-router-dom';
-import CategoryCard from './CategoryCard';
+import CategoryCard from './components/audit/CategoryCard';
 import CommentSection from './CommentSection';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import About from './pages/About';
