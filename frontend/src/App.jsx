@@ -18,9 +18,9 @@ import PageSpeedGuide from './pages/guides/PageSpeedGuide';
 
 import { IconDownload } from './components/icons';
 import FEATURE_CARDS from './data/featureCards';
+import { scoreRing, miniScoreColor } from './utils/scoreHelpers';
 
 import './App.css';
-
 
 const AdBanner = () => (
     <ins
@@ -41,18 +41,6 @@ const AdBanner = () => (
         }}
     />
 );
-
-const scoreRing = (score) => {
-    if (score >= 70) return 'border-green-500 text-green-500';
-    if (score >= 50) return 'border-yellow-500 text-yellow-500';
-    return 'border-red-500 text-red-500';
-};
-
-const miniScoreColor = (score) => {
-    if (score >= 80) return 'text-green-400';
-    if (score >= 50) return 'text-yellow-400';
-    return 'text-red-400';
-};
 
 const Home = () => {
     const [url, setUrl] = useState('');
