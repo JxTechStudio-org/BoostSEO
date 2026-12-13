@@ -1,75 +1,110 @@
-# SEO Checker Pro
+# BoostSEO
 
-**Unlock the full potential of your website.** SEO Checker Pro is a powerful, high-performance web application designed to provide instant technical SEO audits. Stop guessing why your site isn't ranking—get actionable insights and a clear path to improvement in seconds.
-
----
-
-##  Key Features
-
-* ** Deep Technical Audit**: We go beyond basic titles. We analyze H1 hierarchies, Meta descriptions, Image Alt text, and link density.
-* ** Dynamic Scoring**: Receive a score out of 100 based on weighted industry standards.
-* ** Speed Analysis**: Real-time measurement of page response and load times.
-* ** Smart Recommendations**: For every "Warning" or "Failed" test, you get a specific "Human" tip on how to fix it.
-* ** Professional PDF Reports**: Generate and download a beautifully formatted PDF audit to share with clients or your dev team.
-* ** Modern UI**: A sleek, dark-mode dashboard built with React and Tailwind CSS for a premium experience.
+BoostSEO runs an instant technical SEO audit on any public URL. You enter a site, it fetches the page, runs 21 checks, and returns a health score, grouped results, and a downloadable PDF report.
 
 ---
 
-##  Tech Stack
+## Features
 
-This project leverages the best of Python and JavaScript:
-
-* **Backend:** [FastAPI](https://fastapi.tiangolo.com/) - High-performance Python framework.
-* **Analysis Engine:** [BeautifulSoup4](https://www.crummy.com/software/BeautifulSoup/) & [HTTPX](https://www.python-httpx.org/).
-* **PDF Generation:** [ReportLab](https://www.reportlab.com/).
-* **Frontend:** [React](https://reactjs.org/) & [Vite](https://vitejs.dev/).
-* **Styling:** [Tailwind CSS](https://tailwindcss.com/) with custom animations.
+* **21 technical checks** across Meta & Social, Content, Technical, Performance, and Crawlability.
+* **Weighted score out of 100** with each check's status (Passed / Warning / Failed).
+* **Fix recommendations** — every Warning or Failed check comes with a short, specific tip.
+* **PDF report** — matches the on-screen result exactly and is named after the site's domain and date. The report is built only from the server's own analysis, so its numbers can't be tampered with.
+* **Comments** — visitors can leave and read comments.
+* **Hardened backend** — SSRF protection with IP pinning, security headers, per-client rate limiting, and a page-size cap so bad, slow, or oversized sites return a clear error instead of crashing.
 
 ---
 
-## 📁 Project Structure
+## Tech Stack
+
+* **Backend:** [FastAPI](https://fastapi.tiangolo.com/) (Python 3.11)
+* **Analysis:** [HTTPX](https://www.python-httpx.org/) + [BeautifulSoup4](https://www.crummy.com/software/BeautifulSoup/)
+* **PDF:** [ReportLab](https://www.reportlab.com/)
+* **Frontend:** [React](https://react.dev/) + [Vite](https://vitejs.dev/), styled with [Tailwind CSS](https://tailwindcss.com/)
+* **Runtime:** Docker Compose
+
+---
+
+## Project Structure
 
 ```text
-/backend    # FastAPI logic, SEO engines, and PDF generation
-/frontend   # React dashboard UI and API integration
+/backend    # FastAPI app: API routes, SEO engine, PDF generation, security guards
+/frontend   # React dashboard and API integration
+docker-compose.yml
 ```
+
+The backend is organized as `app/api` (endpoints), `app/services` (analysis, fetching, PDF), and `app/core` (security, rate limiting, constants).
+
+---
+
+## API
+
+| Method | Path            | Description                                             |
+|--------|-----------------|---------------------------------------------------------|
+| GET    | `/analyze`      | Audit a URL. Returns the results and a `report_id`.     |
+| GET    | `/download-pdf` | Download the PDF for a `report_id` from `/analyze`.     |
+| POST   | `/comments`     | Add a comment.                                          |
+| GET    | `/comments`     | List comments.                                          |
+
+---
+
 ## Getting Started
-1. Backend Setup
+
+### With Docker (recommended)
+
+From the project root:
+
+```bash
+# On a fresh machine, create the comments volume once
+docker volume create boostseo_boostseo-comments-data
+
+# Build and run backend + frontend
+docker compose up -d --build
+```
+
+The app is served at `http://localhost:3012`.
+
+### Local development
+
+**Backend:**
+
+```bash
 cd backend
-# Install dependencies
-pip install fastapi uvicorn httpx beautifulsoup4 lxml reportlab
-# Run the server
-uvicorn main:app --reload
-#Server will be live at: http://127.0.0.1:8000
-2. Frontend Setup
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+# API at http://127.0.0.1:8000
+```
+
+**Frontend:**
+
+```bash
 cd frontend
-# Install dependencies
 npm install
-# Start development server
 npm run dev
-#Dashboard will be live at: http://localhost:5173
-Fixing Git Issues (For the Developer)
-If you see a (main|REBASE 1/3) or detached HEAD state in your terminal, follow these steps to return to normal:
+# Dashboard at http://localhost:5173
+```
 
-Abort current rebase: git rebase --abort
+---
 
-Switch to main: git checkout main
+## Running Tests
 
-Sync and Push: ```bash git add . git commit -m "Update: Professional README and enhanced UI" git push origin main --force
-Contributing
-Contributions make the open-source community an amazing place to learn, inspire, and create. Any contributions you make are greatly appreciated.
+Tests run in a clean environment through the Docker `test` stage, the same way CI does:
 
-Fork the Project
+```bash
+docker build -f backend/Dockerfile --target test -t boostseo-test .
+docker run --rm boostseo-test
+```
 
-Create your Feature Branch (git checkout -b feature/AmazingFeature)
+To run them locally instead:
 
-Commit your Changes (git commit -m 'Add some AmazingFeature')
+```bash
+cd backend
+pip install -r requirements-dev.txt
+pytest
+```
 
-Push to the Branch (git push origin feature/AmazingFeature)
+---
 
-Open a Pull Request
+## Contributing
 
-📝 License
-Distributed under the MIT License. See LICENSE for more information.
-
-Developed with ❤️ by Rana and Jana 
+Branch from `development`, open a pull request, and make sure CI is green before requesting a review.
