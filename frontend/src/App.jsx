@@ -5,6 +5,7 @@ import { Routes, Route, Link } from 'react-router-dom';
 
 import CategoryCard from './components/audit/CategoryCard';
 import CommentSection from './components/comments/CommentSection';
+import AdBanner from './components/AdBanner';
 
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import About from './pages/About';
@@ -21,26 +22,6 @@ import FEATURE_CARDS from './data/featureCards';
 import { scoreRing, miniScoreColor } from './utils/scoreHelpers';
 
 import './App.css';
-
-const AdBanner = () => (
-    <ins
-        className="adsbygoogle"
-        style={{ display: 'block' }}
-        data-ad-client="ca-pub-2280336108138157"
-        data-ad-slot="8237171876"
-        data-ad-format="auto"
-        data-full-width-responsive="true"
-        ref={(el) => {
-            if (el) {
-                try {
-                    (window.adsbygoogle = window.adsbygoogle || []).push({});
-                } catch {
-                    // AdSense not loaded (e.g. blocked); nothing to do
-                }
-            }
-        }}
-    />
-);
 
 const Home = () => {
     const [url, setUrl] = useState('');
