@@ -95,21 +95,67 @@ const miniScoreColor = (score) => {
 const Home = () => {
     const [url, setUrl] = useState('');
     const [data, setData] = useState(null);
+    const [reportId, setReportId] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [downloading, setDownloading] = useState(false);
+    const [downloadMsg, setDownloadMsg] = useState(null);
 
     const handleAnalyze = async () => {
         if (!url.trim()) return;
         setLoading(true);
         setError(null);
         setData(null);
+        setReportId(null);
+        setDownloadMsg(null);
         try {
             const response = await axios.get(`/api/analyze?url=${encodeURIComponent(url.trim())}`);
             setData(response.data);
+            // The server issues this id for the exact result it just produced;
+            // the download uses it so the PDF can only be a real analysis.
+            setReportId(response.data.report_id);
         } catch {
             setError('Unable to analyze the URL. Make sure it is publicly accessible and starts with https://');
         }
         setLoading(false);
+    };
+
+    const handleDownload = async () => {
+        if (!reportId) return;
+        setDownloading(true);
+        setDownloadMsg(null);
+        try {
+            // Download by the server-issued id, so the PDF is the stored analysis.
+            const response = await axios.get(
+                `/api/download-pdf?report_id=${encodeURIComponent(reportId)}`,
+                { responseType: 'blob' }
+            );
+            // Keep the server's domain+date filename (Content-Disposition).
+            const disposition = response.headers['content-disposition'] || '';
+            const match = disposition.match(/filename="?([^"]+)"?/);
+            const filename = match ? match[1] : 'SEO_Report.pdf';
+            const blobUrl = window.URL.createObjectURL(response.data);
+            const link = document.createElement('a');
+            link.href = blobUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(blobUrl);
+            setDownloadMsg({ type: 'success', text: 'Report downloaded.' });
+        } catch (err) {
+            // The stored result lives for a while then expires; once it is gone
+            // the server returns 404 rather than re-auditing, so ask the user to
+            // run the audit again.
+            const expired = err?.response?.status === 404;
+            setDownloadMsg({
+                type: 'error',
+                text: expired
+                    ? 'This report expired. Please run the audit again.'
+                    : 'Download failed. Please try again.',
+            });
+        }
+        setDownloading(false);
     };
 
     return (
@@ -193,15 +239,27 @@ const Home = () => {
                         </div>
 
                         {/* PDF download */}
-                        <div className="flex justify-center pb-4">
-                            <a
-                                href={`/api/download-pdf?url=${encodeURIComponent(url)}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="bg-white/10 hover:bg-white/20 text-white px-6 py-3 rounded-xl border border-white/20 transition-all flex items-center gap-2"
+                        <div className="flex flex-col items-center gap-3 pb-4">
+                            <button
+                                onClick={handleDownload}
+                                disabled={downloading}
+                                className="bg-white/10 hover:bg-white/20 text-white px-6 py-3 rounded-xl border border-white/20 transition-all flex items-center gap-2 disabled:opacity-50"
                             >
-                                <IconDownload className="w-4 h-4" /> Download PDF Report
-                            </a>
+                                <IconDownload className="w-4 h-4" />
+                                {downloading ? 'Preparing…' : 'Download PDF Report'}
+                            </button>
+                            {downloadMsg && (
+                                <p
+                                    role="status"
+                                    className={`text-sm px-3 py-2 rounded-lg border ${
+                                        downloadMsg.type === 'success'
+                                            ? 'text-green-400 bg-green-400/10 border-green-400/20'
+                                            : 'text-red-400 bg-red-400/10 border-red-400/20'
+                                    }`}
+                                >
+                                    {downloadMsg.text}
+                                </p>
+                            )}
                         </div>
                     </div>
                 )}
@@ -228,8 +286,14 @@ const Home = () => {
             {/* Footer */}
             <footer className="relative z-10 w-full py-6 text-center border-t border-white/5 bg-[#020617]/50 backdrop-blur-sm mt-auto">
                 <div className="flex justify-center flex-wrap gap-6 text-sm">
-                    <Link to="/" className="text-gray-500 hover:text-blue-400 transition-colors">Home</Link>
-                    <Link to="/resources" className="text-gray-500 hover:text-blue-400 transition-colors">Guides</Link>
+                    <Link
+                        to="/"
+                        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                        className="text-gray-500 hover:text-blue-400 transition-colors"
+                    >
+                        Home
+                    </Link>
+                    <Link to="/guides" className="text-gray-500 hover:text-blue-400 transition-colors">Guides</Link>
                     <Link to="/about" className="text-gray-500 hover:text-blue-400 transition-colors">About</Link>
                     <Link to="/contact" className="text-gray-500 hover:text-blue-400 transition-colors">Contact</Link>
                     <Link to="/privacy-policy" className="text-gray-500 hover:text-blue-400 transition-colors">Privacy Policy</Link>
@@ -247,10 +311,11 @@ function App() {
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-            <Route path="/resources" element={<Resources />} />
-            <Route path="/resources/technical-seo-checklist" element={<TechnicalSeoChecklist />} />
-            <Route path="/resources/meta-tags-guide" element={<MetaTagsGuide />} />
-            <Route path="/resources/page-speed-guide" element={<PageSpeedGuide />} />
+            <Route path="/guides" element={<Resources />} />
+
+            <Route path="/guides/technical-seo-checklist" element={<TechnicalSeoChecklist />} />
+            <Route path="/guides/meta-tags-guide" element={<MetaTagsGuide />} />
+            <Route path="/guides/page-speed-guide" element={<PageSpeedGuide />} />
             <Route path="*" element={<NotFound />} />
         </Routes>
     );
