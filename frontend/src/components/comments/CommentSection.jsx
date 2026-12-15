@@ -1,5 +1,6 @@
+
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+import { getComments, submitComment } from '../../services/commentsService';
 
 const isValidEmail = (value) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value);
 
@@ -13,8 +14,8 @@ const CommentSection = () => {
     const [error, setError] = useState(null);
 
     useEffect(() => {
-        axios.get('/api/comments')
-            .then((res) => setComments(res.data))
+        getComments()
+            .then((data) => setComments(data))
             .catch(() => {});
     }, []);
 
@@ -30,20 +31,23 @@ const CommentSection = () => {
             setError('Please fill in your name, email, and comment.');
             return;
         }
+
         if (!isValidEmail(trimmedEmail)) {
             setError('Please enter a valid email address.');
             return;
         }
 
         setSubmitting(true);
+
         try {
-            const response = await axios.post('/api/comments', {
+            const response = await submitComment({
                 name: trimmedName,
                 email: trimmedEmail,
                 body: trimmedBody,
                 website: website.trim(),
             });
-            setComments((prev) => [response.data, ...prev]);
+
+            setComments((prev) => [response, ...prev]);
             setName('');
             setEmail('');
             setBody('');
@@ -55,6 +59,7 @@ const CommentSection = () => {
                 setError('Unable to submit your comment. Please try again.');
             }
         }
+
         setSubmitting(false);
     };
 
@@ -75,6 +80,7 @@ const CommentSection = () => {
                         onChange={(e) => setName(e.target.value)}
                         maxLength={100}
                     />
+
                     <input
                         type="email"
                         placeholder="Your email (kept private)"
@@ -84,6 +90,7 @@ const CommentSection = () => {
                         maxLength={200}
                     />
                 </div>
+
                 <input
                     type="text"
                     name="website"
@@ -94,6 +101,7 @@ const CommentSection = () => {
                     autoComplete="off"
                     aria-hidden="true"
                 />
+
                 <textarea
                     placeholder="What do you think of BoostSEO?"
                     className="w-full p-3 bg-white/5 text-white rounded-lg border border-white/10 outline-none placeholder-gray-500 min-h-24"
@@ -101,11 +109,13 @@ const CommentSection = () => {
                     onChange={(e) => setBody(e.target.value)}
                     maxLength={2000}
                 />
+
                 {error && (
                     <p className="text-red-400 bg-red-400/10 p-3 rounded-lg border border-red-400/20 text-sm">
                         {error}
                     </p>
                 )}
+
                 <button
                     type="submit"
                     disabled={submitting}
@@ -124,6 +134,7 @@ const CommentSection = () => {
                                 {new Date(c.created_at).toLocaleDateString()}
                             </span>
                         </div>
+
                         <p className="text-gray-300 text-sm">{c.body}</p>
                     </div>
                 ))}
