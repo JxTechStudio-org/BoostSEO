@@ -1,6 +1,5 @@
 
 import { useState } from 'react';
-import axios from 'axios';
 import { Link } from 'react-router-dom';
 
 import CategoryCard from '../components/audit/CategoryCard';
@@ -10,6 +9,7 @@ import AdBanner from '../components/AdBanner';
 import { IconDownload } from '../components/icons';
 import FEATURE_CARDS from '../data/featureCards';
 import { scoreRing, miniScoreColor } from '../utils/scoreHelpers';
+import { analyzeUrl, downloadAuditPdf } from '../services/auditService';
 
 const Home = () => {
     const [url, setUrl] = useState('');
@@ -30,14 +30,12 @@ const Home = () => {
         setDownloadMsg(null);
 
         try {
-            const response = await axios.get(
-                `/api/analyze?url=${encodeURIComponent(url.trim())}`
-            );
-            setData(response.data);
+            const result = await analyzeUrl(url);
+            setData(result);
 
             // The server issues this id for the exact result it just produced;
             // the download uses it so the PDF can only be a real analysis.
-            setReportId(response.data.report_id);
+            setReportId(result.report_id);
         } catch {
             setError(
                 'Unable to analyze the URL. Make sure it is publicly accessible and starts with https://'
@@ -54,11 +52,7 @@ const Home = () => {
         setDownloadMsg(null);
 
         try {
-            // Download by the server-issued id, so the PDF is the stored analysis.
-            const response = await axios.get(
-                `/api/download-pdf?report_id=${encodeURIComponent(reportId)}`,
-                { responseType: 'blob' }
-            );
+            const response = await downloadAuditPdf(reportId);
 
             // Keep the server's domain+date filename (Content-Disposition).
             const disposition = response.headers['content-disposition'] || '';
