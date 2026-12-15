@@ -12,8 +12,7 @@ import TechnicalSeoChecklist from './pages/guides/TechnicalSeoChecklist';
 import MetaTagsGuide from './pages/guides/MetaTagsGuide';
 import PageSpeedGuide from './pages/guides/PageSpeedGuide';
 
-import './App.css';
-
+import './styles/App.css';
 function App() {
     return (
         <Routes>
