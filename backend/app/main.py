@@ -8,8 +8,12 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.constants import ALLOWED_ORIGINS
+from app.core.log_redaction import install_log_redaction
 from app.api.analyze import router as analyze_router
 from app.api.comments import router as comments_router
+
+# COMPLIANCE: SEC-06 - no query strings or exception messages in the logs.
+install_log_redaction()
 
 app = FastAPI(title="BoostSEO API")
 
