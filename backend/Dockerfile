@@ -21,6 +21,8 @@ RUN pip install --no-cache-dir -r requirements-dev.txt
 
 COPY backend/app ./app
 COPY backend/tests ./tests
+# test_data_map.py checks the stored columns against the data map (COMPLIANCE: DEV-02)
+COPY docs/compliance /docs/compliance
 
 CMD ["python", "-m", "pytest", "-q"]
 

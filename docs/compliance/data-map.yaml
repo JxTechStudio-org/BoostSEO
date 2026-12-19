@@ -1,0 +1,125 @@
+# Record of processing activities for the BoostSEO backend (COMPLIANCE: DOC-01, DATA-02).
+# "to_confirm" marks a fact that the code cannot show and the team still has to confirm.
+# backend/tests/test_data_map.py fails if a stored column is missing here (DEV-02).
+project: boostseo
+version: 1
+last_updated: 2026-12-16
+role: controller            # ROLE-01: assumes BoostSEO is JX's own product; to_confirm
+controller:
+  name: JX Tech Studio      # official commercial-register name: to_confirm
+  contact: info@jxtechstudio.com
+dpo: to_confirm             # DOC-04
+registered_in_dgp: to_confirm   # DOC-03, BRE-01
+tags: [PD, XFER, MINOR]     # XFER is a precaution: the server country is not confirmed
+
+# Data stored in the database. Each name is a table, each field a column.
+datasets:
+  - name: comments
+    classification: restricted          # DATA-03
+    storage:
+      provider: to_confirm
+      region: to_confirm
+      country: to_confirm               # XFER-01
+      technology: SQLite file on the Docker volume boostseo_boostseo-comments-data
+    subjects: [visitors who post a comment]
+    fields:
+      - { name: id,         purpose: public_comments, legal_basis: to_confirm, sensitive: false, required: true }
+      - { name: name,       purpose: public_comments, legal_basis: to_confirm, sensitive: false, required: true }
+      # DATA-01 gap: required by the API, but no code reads it.
+      - { name: email,      purpose: comment_contact, legal_basis: to_confirm, sensitive: false, required: true }
+      # Free text: a visitor could type sensitive data, although none is requested.
+      - { name: body,       purpose: public_comments, legal_basis: to_confirm, sensitive: false, required: true }
+      - { name: created_at, purpose: public_comments, legal_basis: to_confirm, sensitive: false, required: true }
+    retention: "to_confirm (currently kept with no time limit)"                # RET-01 gap
+    deletion: "to_confirm (currently manual SQL on the server, no deletion log)"  # RET-04, RET-05 gaps
+
+# Data held only in memory, in a temporary file or in logs. Never written to the database.
+transient_data:
+  - name: comment_rate_limit
+    data: [ip_address]
+    classification: restricted
+    purpose: abuse_prevention
+    retention: "30 seconds, then removed when the next comment is submitted, or on restart"
+    code: backend/app/api/comments.py
+  - name: analysis_and_pdf_rate_limit
+    data: [ip_address]
+    classification: restricted
+    purpose: abuse_prevention
+    retention: "60 seconds, then removed on the next request to the same endpoint, or on restart"
+    code: backend/app/core/rate_limit.py
+  - name: audit_results
+    data: [submitted URL, text from the audited page, which may name a person]
+    classification: restricted
+    purpose: seo_audit
+    retention: "1 hour, then removed on a later request, or on restart"
+    code: backend/app/core/audit_cache.py
+  - name: pdf_report
+    data: [submitted URL, audit result]
+    classification: restricted
+    purpose: seo_audit
+    retention: "temporary file, deleted after the response is sent"
+    code: backend/app/api/analyze.py
+  - name: backend_logs
+    data: [address of the connecting client or proxy, method, path, status, exception type and location]
+    classification: restricted
+    purpose: operations
+    retention: to_confirm               # depends on the Docker log settings on the server
+    code: backend/app/core/log_redaction.py   # SEC-06: query strings and exception messages removed
+
+purposes:                               # CON-01
+  - id: public_comments
+    description: Show visitors' comments publicly on the site.
+    legal_basis: to_confirm
+    consent_required: to_confirm
+  - id: comment_contact
+    description: Contact a commenter later. Stated in the design document only; not implemented.
+    legal_basis: to_confirm
+    consent_required: to_confirm
+  - id: abuse_prevention
+    description: Limit the number of requests per IP address.
+    legal_basis: legitimate_interest    # proposed; see legitimate-interest.md (draft, CON-06)
+    consent_required: false
+  - id: seo_audit
+    description: Fetch the URL a visitor submits, audit the page and produce a PDF report.
+    legal_basis: to_confirm
+    consent_required: to_confirm
+  - id: operations
+    description: Run the service and investigate errors.
+    legal_basis: to_confirm
+    consent_required: to_confirm
+
+vendors:                                # VEN-01
+  - name: to_confirm
+    service: server hosting
+    receives: [all backend data]
+    country: to_confirm
+    transfer_basis: to_confirm
+    retains_data: to_confirm
+    dpa_signed: to_confirm
+    sub_processors: to_confirm
+  - name: Google (Analytics and AdSense)
+    service: analytics and advertising, loaded by the frontend and not by the backend
+    receives: [IP address, browser and device data, pages visited, cookies]   # from the privacy policy
+    country: to_confirm
+    transfer_basis: to_confirm
+    retains_data: to_confirm            # the privacy policy says 26 months for Analytics
+    dpa_signed: to_confirm
+    sub_processors: to_confirm
+
+disclosures:                            # DIS-03
+  - recipient: the public
+    data: [name, body, created_at]
+    purpose: public_comments
+    method: GET /comments (email is never returned)
+    frequency: continuous
+  - recipient: the audited website, and up to 20 sites linked from its page
+    data: [the submitted URL or the linked URL]
+    purpose: seo_audit
+    method: outbound HTTP request from the server (the visitor's IP address is not sent)
+    frequency: once per audit
+
+ai_features: []                         # fixed scoring rules on web pages; no LLM or model
+
+dpia_required: false                    # DOC-02: backend only; Google tracking needs its own assessment
+security_measures: [ssrf_guard, rate_limiting, log_redaction]
+# Not confirmed or not in place: TLS and disk encryption (SEC-02), backups (SEC-07), audit log (SEC-04).
