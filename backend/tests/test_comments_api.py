@@ -1,26 +1,32 @@
+import sqlite3
 import time
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app
 from app.api import comments as comments_api
-from app.services.comments_store import CommentsStore
+from app.main import app
+from app.services.comments_store import CONSENT_VERSION, CommentsStore
 
 
 @pytest.fixture
-def client(tmp_path):
-    test_store = CommentsStore(tmp_path / "test_comments.db")
+def db_path(tmp_path):
+    return tmp_path / "test_comments.db"
+
+
+@pytest.fixture
+def client(db_path):
+    test_store = CommentsStore(db_path)
     app.dependency_overrides[comments_api.get_store] = lambda: test_store
     comments_api._last_submission.clear()
     yield TestClient(app)
     app.dependency_overrides.clear()
 
 
-def test_valid_submission_returns_201_without_email(client):
+def test_valid_submission_returns_201(client):
     response = client.post(
         "/comments",
-        json={"name": "Jane", "email": "jane@example.com", "body": "Great tool!"},
+        json={"name": "Jane", "body": "Great tool!", "consent": True},
     )
 
     assert response.status_code == 201
@@ -32,11 +38,8 @@ def test_valid_submission_returns_201_without_email(client):
     assert "created_at" in data
 
 
-def test_missing_field_returns_422(client):
-    response = client.post(
-        "/comments",
-        json={"name": "Jane", "email": "jane@example.com"},
-    )
+def test_missing_body_returns_422(client):
+    response = client.post("/comments", json={"name": "Jane", "consent": True})
 
     assert response.status_code == 422
 
@@ -44,16 +47,7 @@ def test_missing_field_returns_422(client):
 def test_blank_field_returns_422(client):
     response = client.post(
         "/comments",
-        json={"name": "   ", "email": "jane@example.com", "body": "Great tool!"},
-    )
-
-    assert response.status_code == 422
-
-
-def test_malformed_email_returns_422(client):
-    response = client.post(
-        "/comments",
-        json={"name": "Jane", "email": "not-an-email", "body": "Great tool!"},
+        json={"name": "   ", "body": "Great tool!", "consent": True},
     )
 
     assert response.status_code == 422
@@ -62,14 +56,14 @@ def test_malformed_email_returns_422(client):
 def test_body_too_long_returns_422(client):
     response = client.post(
         "/comments",
-        json={"name": "Jane", "email": "jane@example.com", "body": "x" * 2001},
+        json={"name": "Jane", "body": "x" * 2001, "consent": True},
     )
 
     assert response.status_code == 422
 
 
 def test_rapid_repeat_submission_returns_429(client):
-    payload = {"name": "Jane", "email": "jane@example.com", "body": "Great tool!"}
+    payload = {"name": "Jane", "body": "Great tool!", "consent": True}
 
     first = client.post("/comments", json=payload)
     second = client.post("/comments", json=payload)
@@ -79,7 +73,7 @@ def test_rapid_repeat_submission_returns_429(client):
 
 
 def test_different_forwarded_ips_are_not_rate_limited_against_each_other(client):
-    payload = {"name": "Jane", "email": "jane@example.com", "body": "Great tool!"}
+    payload = {"name": "Jane", "body": "Great tool!", "consent": True}
 
     first = client.post("/comments", json=payload, headers={"X-Forwarded-For": "1.2.3.4"})
     second = client.post("/comments", json=payload, headers={"X-Forwarded-For": "5.6.7.8"})
@@ -89,7 +83,7 @@ def test_different_forwarded_ips_are_not_rate_limited_against_each_other(client)
 
 
 def test_same_forwarded_ip_rapid_repeat_returns_429(client):
-    payload = {"name": "Jane", "email": "jane@example.com", "body": "Great tool!"}
+    payload = {"name": "Jane", "body": "Great tool!", "consent": True}
 
     first = client.post("/comments", json=payload, headers={"X-Forwarded-For": "9.9.9.9"})
     second = client.post("/comments", json=payload, headers={"X-Forwarded-For": "9.9.9.9"})
@@ -106,7 +100,7 @@ def test_spoofed_forwarded_for_cannot_bypass_rate_limit_when_real_ip_matches(cli
     # letting an attacker bypass the limit by varying that header on every
     # request. With the same real IP but different (attacker-controlled)
     # X-Forwarded-For values, the second request must still be rate limited.
-    payload = {"name": "Jane", "email": "jane@example.com", "body": "Great tool!"}
+    payload = {"name": "Jane", "body": "Great tool!", "consent": True}
 
     first = client.post(
         "/comments",
@@ -124,7 +118,7 @@ def test_spoofed_forwarded_for_cannot_bypass_rate_limit_when_real_ip_matches(cli
 
 
 def test_last_submission_entries_are_pruned_after_expiry(client):
-    payload = {"name": "Jane", "email": "jane@example.com", "body": "Great tool!"}
+    payload = {"name": "Jane", "body": "Great tool!", "consent": True}
 
     response = client.post(
         "/comments", json=payload, headers={"X-Real-IP": "42.42.42.42"}
@@ -152,8 +146,8 @@ def test_honeypot_field_returns_fake_success_without_persisting(client):
         "/comments",
         json={
             "name": "Bot",
-            "email": "bot@example.com",
-            "body": "Buy cheap stuff now!",
+                        "body": "Buy cheap stuff now!",
+            "consent": True,
             "website": "http://spam.example.com",
         },
     )
@@ -173,8 +167,8 @@ def test_honeypot_field_returns_fake_success_without_persisting(client):
 def test_honeypot_field_does_not_trigger_rate_limit(client):
     payload = {
         "name": "Bot",
-        "email": "bot@example.com",
-        "body": "Spam!",
+                "body": "Spam!",
+        "consent": True,
         "website": "http://spam.example.com",
     }
 
@@ -185,7 +179,7 @@ def test_honeypot_field_does_not_trigger_rate_limit(client):
     # proving the honeypot POST never touched the rate limiter for this IP.
     real = client.post(
         "/comments",
-        json={"name": "Jane", "email": "jane@example.com", "body": "Great tool!"},
+        json={"name": "Jane", "body": "Great tool!", "consent": True},
         headers={"X-Real-IP": "7.7.7.7"},
     )
     assert real.status_code == 201
@@ -194,7 +188,7 @@ def test_honeypot_field_does_not_trigger_rate_limit(client):
 def test_absent_website_field_still_works_as_before(client):
     response = client.post(
         "/comments",
-        json={"name": "Jane", "email": "jane@example.com", "body": "Great tool!"},
+        json={"name": "Jane", "body": "Great tool!", "consent": True},
     )
 
     assert response.status_code == 201
@@ -205,7 +199,7 @@ def test_absent_website_field_still_works_as_before(client):
 def test_get_comments_never_includes_email(client):
     client.post(
         "/comments",
-        json={"name": "Jane", "email": "jane@example.com", "body": "Nice!"},
+        json={"name": "Jane", "body": "Nice!", "consent": True},
     )
 
     response = client.get("/comments")
@@ -215,3 +209,90 @@ def test_get_comments_never_includes_email(client):
     assert len(comments) == 1
     assert "email" not in comments[0]
     assert comments[0]["name"] == "Jane"
+
+
+# ── Email is no longer collected (COMPLIANCE: DATA-01) ───────────────────────
+
+def test_an_email_sent_by_an_old_client_is_ignored_and_not_stored(client, db_path):
+    response = client.post(
+        "/comments",
+        json={"name": "Jane", "email": "fake.person@example.com", "body": "Hi", "consent": True},
+    )
+
+    assert response.status_code == 201
+    assert "email" not in response.json()
+    assert b"fake.person@example.com" not in db_path.read_bytes()
+
+
+# ── Consent to publish (COMPLIANCE: CON-02, CON-03, DIS-01) ──────────────────
+
+def _consent_error(response) -> str:
+    assert response.status_code == 422
+    [error] = [e for e in response.json()["detail"] if e["loc"][-1] == "consent"]
+    return error["msg"]
+
+
+def test_missing_consent_is_rejected_with_a_clear_error(client):
+    response = client.post("/comments", json={"name": "Jane", "body": "Great tool!"})
+
+    assert _consent_error(response) == "Field required"
+
+
+def test_consent_false_is_rejected_with_a_clear_error(client):
+    response = client.post(
+        "/comments", json={"name": "Jane", "body": "Great tool!", "consent": False}
+    )
+
+    assert "agree to publish your name and comment" in _consent_error(response)
+
+
+def test_consent_must_be_a_real_boolean(client):
+    response = client.post(
+        "/comments", json={"name": "Jane", "body": "Great tool!", "consent": "true"}
+    )
+
+    assert _consent_error(response)
+
+
+def test_rejected_consent_stores_nothing(client):
+    client.post("/comments", json={"name": "Jane", "body": "Great tool!", "consent": False})
+
+    assert client.get("/comments").json() == []
+
+
+def test_consent_version_and_time_are_stored_with_the_comment(client, db_path):
+    created = client.post(
+        "/comments", json={"name": "Jane", "body": "Great tool!", "consent": True}
+    ).json()
+
+    conn = sqlite3.connect(db_path)
+    row = conn.execute(
+        "SELECT consent_version, consent_at FROM comments WHERE id = ?", (created["id"],)
+    ).fetchone()
+    conn.close()
+    assert row == (CONSENT_VERSION, created["created_at"])
+
+
+# ── Contact details are refused (COMPLIANCE: DIS-04) ────────────────────────
+
+@pytest.mark.parametrize("field", ["name", "body"])
+def test_contact_details_are_rejected_in_name_and_body(client, field):
+    payload = {"name": "Jane", "body": "Great tool!", "consent": True}
+    payload[field] = "call me on 0551234567"
+
+    response = client.post("/comments", json=payload)
+
+    assert response.status_code == 422
+    [error] = [e for e in response.json()["detail"] if e["loc"][-1] == field]
+    assert "email addresses, phone numbers and ID numbers" in error["msg"]
+    assert client.get("/comments").json() == []
+
+
+def test_hidden_comments_are_not_returned(client, db_path):
+    created = client.post(
+        "/comments", json={"name": "Jane", "body": "Great tool!", "consent": True}
+    ).json()
+
+    CommentsStore(db_path).set_hidden(created["id"], True)
+
+    assert client.get("/comments").json() == []

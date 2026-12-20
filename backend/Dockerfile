@@ -32,6 +32,16 @@ FROM base AS production
 # Copy backend app
 COPY backend/app ./app
 
+# COMPLIANCE: SEC-03 - run as an unprivileged user with a fixed uid, not root.
+# /app/data is the comments volume mount point; a new, empty volume takes this
+# ownership. An existing volume must be changed once with chown (see
+# docs/compliance/security.md).
+RUN groupadd --system --gid 10001 boostseo \
+    && useradd --system --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin boostseo \
+    && mkdir -p /app/data \
+    && chown 10001:10001 /app/data
+USER 10001:10001
+
 EXPOSE 8000
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
