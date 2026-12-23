@@ -7,6 +7,7 @@ const CommentSection = () => {
     const [name, setName] = useState('');
     const [body, setBody] = useState('');
     const [website, setWebsite] = useState('');
+    const [consent, setConsent] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState(null);
 
@@ -28,12 +29,18 @@ const CommentSection = () => {
             return;
         }
 
+        if (!consent) {
+            setError('You must agree to publish your name and comment.');
+            return;
+        }
+
         setSubmitting(true);
 
         try {
             const response = await submitComment({
                 name: trimmedName,
                 body: trimmedBody,
+                consent: true,
                 website: website.trim(),
             });
 
@@ -41,6 +48,7 @@ const CommentSection = () => {
             setName('');
             setBody('');
             setWebsite('');
+            setConsent(false);
         } catch (err) {
             if (err.response?.status === 429) {
                 setError('Please wait a bit before submitting another comment.');
@@ -88,6 +96,18 @@ const CommentSection = () => {
                     maxLength={2000}
                 />
 
+                <label className="flex items-start gap-2 text-sm text-gray-300 cursor-pointer">
+                    <input
+                        type="checkbox"
+                        checked={consent}
+                        onChange={(e) => setConsent(e.target.checked)}
+                        className="mt-1"
+                    />
+                    <span>
+                        أوافق على نشر اسمي وتعليقي / I agree to publish my name and comment.
+                    </span>
+                </label>
+
                 {error && (
                     <p className="text-red-400 bg-red-400/10 p-3 rounded-lg border border-red-400/20 text-sm">
                         {error}
@@ -122,4 +142,3 @@ const CommentSection = () => {
 };
 
 export default CommentSection;
- 
