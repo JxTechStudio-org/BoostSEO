@@ -122,3 +122,21 @@ def test_running_server_writes_no_personal_data_to_its_logs(live_server):
     log = log_path.read_text()
     assert "GET /analyze" in log
     assert "fake.person" not in log
+
+
+def test_background_analysis_writes_no_personal_data_to_the_logs(live_server):
+    base_url, log_path = live_server
+    # The first URL is rejected by the SSRF guard, the second is malformed.
+    for url in (f"http://127.0.0.1/?email={FAKE_EMAIL}", f"https://[{FAKE_EMAIL}"):
+        job_id = httpx.post(f"{base_url}/analyze", json={"url": url}).json()["job_id"]
+        for _ in range(50):
+            body = httpx.get(f"{base_url}/analyze/{job_id}").json()
+            if body["status"] != "running":
+                break
+            time.sleep(0.05)
+        assert body["status"] == "failed"
+        assert "fake.person" not in str(body)
+    time.sleep(0.3)
+    log = log_path.read_text()
+    assert "POST /analyze" in log
+    assert "fake.person" not in log

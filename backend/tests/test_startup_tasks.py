@@ -1,11 +1,29 @@
 """Scheduled clean-up runs when the app starts (COMPLIANCE: RET-02, RET-05)."""
 import sqlite3
+import time
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
 from app import main
 from app.api import comments as comments_api
 from app.services.comments_store import CommentsStore
+
+
+def _rows_left_after_startup(db_path: Path, query: str, timeout: float = 5.0) -> int:
+    """Start the app and return the row count once it reaches 0 or time runs out.
+
+    The clean-up runs in a background thread, so it can finish after start-up does.
+    """
+    conn = sqlite3.connect(db_path)
+    try:
+        with TestClient(main.app):
+            deadline = time.monotonic() + timeout
+            while (rows := conn.execute(query).fetchone()[0]) and time.monotonic() < deadline:
+                time.sleep(0.01)
+        return rows
+    finally:
+        conn.close()
 
 
 def test_startup_removes_expired_deletion_log_entries(tmp_path, monkeypatch):
@@ -21,15 +39,8 @@ def test_startup_removes_expired_deletion_log_entries(tmp_path, monkeypatch):
     conn.close()
     monkeypatch.setattr(comments_api, "_store", CommentsStore(db_path))
 
-    with TestClient(main.app):
-        pass
-
-    conn = sqlite3.connect(db_path)
-    remaining = conn.execute(
-        "SELECT COUNT(*) FROM deletion_log WHERE executed_at LIKE '2000%'"
-    ).fetchone()[0]
-    conn.close()
-    assert remaining == 0
+    query = "SELECT COUNT(*) FROM deletion_log WHERE executed_at LIKE '2000%'"
+    assert _rows_left_after_startup(db_path, query) == 0
 
 
 def test_startup_removes_requests_closed_more_than_five_years_ago(tmp_path, monkeypatch):
@@ -45,10 +56,5 @@ def test_startup_removes_requests_closed_more_than_five_years_ago(tmp_path, monk
     conn.close()
     monkeypatch.setattr(comments_api, "_store", CommentsStore(db_path))
 
-    with TestClient(main.app):
-        pass
-
-    conn = sqlite3.connect(db_path)
-    remaining = conn.execute("SELECT COUNT(*) FROM data_subject_requests").fetchone()[0]
-    conn.close()
-    assert remaining == 0
+    query = "SELECT COUNT(*) FROM data_subject_requests"
+    assert _rows_left_after_startup(db_path, query) == 0

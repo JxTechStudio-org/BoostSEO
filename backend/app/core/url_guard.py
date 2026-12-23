@@ -26,7 +26,14 @@ MAX_REDIRECTS = 5
 
 
 class UnsafeURLError(ValueError):
-    """Raised when a URL points at a disallowed scheme or an internal address."""
+    """Raised when a URL points at a disallowed scheme or an internal address.
+
+    ``code`` is the stable error code the analysis reports for this failure.
+    """
+
+    def __init__(self, message: str, code: str = "blocked_url"):
+        super().__init__(message)
+        self.code = code
 
 
 class PageTooLargeError(Exception):
@@ -55,17 +62,17 @@ async def _validated_ips(url: str) -> tuple[str, set[str]]:
     """Return the hostname and its validated public IPs, or raise UnsafeURLError."""
     parsed = urlparse(url)
     if parsed.scheme not in ALLOWED_SCHEMES:
-        raise UnsafeURLError(f"Scheme not allowed: {parsed.scheme or 'none'}")
+        raise UnsafeURLError(f"Scheme not allowed: {parsed.scheme or 'none'}", "invalid_url")
     host = parsed.hostname
     if not host:
-        raise UnsafeURLError("URL has no host")
+        raise UnsafeURLError("URL has no host", "invalid_url")
     try:
         ipaddress.ip_address(host)          # host is already an IP literal
         ips = {host}
     except ValueError:
         ips = await _resolve(host)          # host is a name: resolve it
     if not ips:
-        raise UnsafeURLError("Could not resolve host")
+        raise UnsafeURLError("Could not resolve host", "fetch_failed")
     for ip in ips:
         if _ip_is_blocked(ip):
             raise UnsafeURLError(f"Blocked internal address: {ip}")
@@ -151,7 +158,7 @@ async def safe_request(client, method: str, url: str, **kwargs):
             continue
         _restore_url(resp, method, current)
         return resp
-    raise UnsafeURLError("Too many redirects")
+    raise UnsafeURLError("Too many redirects", "fetch_failed")
 
 
 async def safe_get(client, url: str, **kwargs):
@@ -199,4 +206,4 @@ async def safe_stream_get(client, url: str, max_bytes: int, **kwargs) -> tuple[s
                     raise PageTooLargeError
             html = body.decode(resp.encoding or "utf-8", errors="replace")
             return current, html
-    raise UnsafeURLError("Too many redirects")
+    raise UnsafeURLError("Too many redirects", "fetch_failed")

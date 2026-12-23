@@ -12,8 +12,16 @@ FETCH_TIMEOUT_SECONDS = 20.0
 MAX_PAGE_BYTES = 5_000_000          # 5 MB — reject pages too large to analyze
 
 
-async def fetch_and_audit(url: str) -> dict:
-    """Fetch the page at ``url`` and return its SEO audit.
+class FetchError(HTTPException):
+    """A page that could not be fetched: an HTTP error plus a stable error code."""
+
+    def __init__(self, status_code: int, code: str, detail: str):
+        super().__init__(status_code=status_code, detail=detail)
+        self.code = code
+
+
+async def fetch_page(url: str) -> tuple[str, str, float]:
+    """Fetch the page at ``url`` and return (html, final_url, response_time_ms).
 
     The URL is validated against SSRF and pinned to a validated IP on every hop
     (so a host can't rebind to an internal address mid-request), and the body is
@@ -29,15 +37,19 @@ async def fetch_and_audit(url: str) -> dict:
         try:
             final_url, html = await safe_stream_get(client, url, MAX_PAGE_BYTES)
         except UnsafeURLError as e:
-            raise HTTPException(status_code=400, detail=f"URL not allowed: {e}")
+            raise FetchError(400, e.code, f"URL not allowed: {e}")
         except PageTooLargeError:
-            raise HTTPException(status_code=413, detail="The page is too large to analyze.")
+            raise FetchError(413, "page_too_large", "The page is too large to analyze.")
         except httpx.TimeoutException:
-            raise HTTPException(
-                status_code=504, detail="The site took too long to respond."
-            )
+            raise FetchError(504, "fetch_timeout", "The site took too long to respond.")
         except (httpx.RequestError, OSError):
-            raise HTTPException(status_code=502, detail="Could not connect to the site.")
+            raise FetchError(502, "fetch_failed", "Could not connect to the site.")
         response_time_ms = (time.time() - t0) * 1000
 
+    return html, final_url, response_time_ms
+
+
+async def fetch_and_audit(url: str) -> dict:
+    """Fetch the page at ``url`` and return its SEO audit."""
+    html, final_url, response_time_ms = await fetch_page(url)
     return await run_audit(html, final_url, response_time_ms)

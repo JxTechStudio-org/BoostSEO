@@ -4,7 +4,7 @@
 # Vendor facts come from the vendors' official pages, read on 2026-12-20 (sources below).
 project: boostseo
 version: 2
-last_updated: 2026-12-20
+last_updated: 2026-12-23
 role: controller            # ROLE-01: BoostSEO is a JX Tech Studio product
 controller:
   name: JX Tech Studio      # official commercial-register name: to_confirm
@@ -110,6 +110,18 @@ transient_data:
     purpose: abuse_prevention
     retention: "60 seconds, then removed on the next request to the same endpoint, or on restart"
     code: backend/app/core/rate_limit.py
+  - name: analysis_progress_rate_limit
+    data: [ip_address]
+    classification: restricted
+    purpose: abuse_prevention
+    retention: "60 seconds, then removed on the next request to the same endpoint, or on restart"
+    code: backend/app/api/analyze.py
+  - name: analysis_jobs
+    data: [progress, error code, audit result with the submitted URL and text from the audited page]
+    classification: restricted
+    purpose: seo_audit
+    retention: "while running (at most 2 minutes), then 10 minutes, then removed on a later request, or on restart"
+    code: backend/app/core/job_store.py
   - name: audit_results
     data: [submitted URL, text from the audited page, which may name a person]
     classification: restricted
