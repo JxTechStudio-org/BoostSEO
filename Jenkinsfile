@@ -84,6 +84,10 @@ pipeline {
               docker run --rm "boostseo-ci-backend:$CI_TAG" sh -c \
                 'test ! -e /app/tests && ! python -c "import pytest" 2>/dev/null' \
                 || { echo "Production backend image contains tests or pytest"; exit 1; }
+
+              # COMPLIANCE: SEC-03 - the production backend must not run as root.
+              test "$(docker run --rm "boostseo-ci-backend:$CI_TAG" id -u)" = 10001 \
+                || { echo "Production backend image does not run as uid 10001"; exit 1; }
             '''
           }
         }

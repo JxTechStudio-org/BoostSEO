@@ -1,19 +1,20 @@
 # Breach Response Runbook
 
-**Status: DRAFT, not approved** · Rules: BRE-01 to BRE-06 · Last updated: 2026-12-16
+Rules: BRE-01 to BRE-06 · Last updated: 2026-12-20
 
 ## Contacts
 
 | Role | Name and contact |
 |---|---|
-| Incident lead | to_confirm |
-| Person who can access the server | to_confirm |
-| Person who notifies SDAIA | to_confirm |
-| Data protection officer, if any | to_confirm |
-| Account on dgp.sdaia.gov.sa | to_confirm. Without it we cannot submit a notification (BRE-01). |
+| Incident lead | Data Protection Officer, info@jxtechstudio.com |
+| Person who can access the server | Data Protection Officer, info@jxtechstudio.com |
+| Person who notifies SDAIA | Data Protection Officer, info@jxtechstudio.com |
+| Data protection officer | Data Protection Officer, info@jxtechstudio.com |
+| Account on dgp.sdaia.gov.sa | Not registered yet: needs a commercial register, and is required before launch. Without it we cannot submit a notification (BRE-01, DOC-03). |
 
 ## What could be exposed
-- The `comments` table: names, emails and comment text.
+- The `comments` table: names, comment text, dates and consent records. Emails are no longer stored, but backups made before 2026-12-20 still contain them.
+- The `data_subject_requests` and `deletion_log` tables: request types, dates and comment ids.
 - Server logs, and audit results held in memory.
 - See [data-map.yaml](data-map.yaml) for the full list.
 
@@ -33,4 +34,4 @@
 8. **Review** what went wrong, and record the lessons and follow-up tasks.
 
 ## If a vendor reports the breach
-Under the Standard Contractual Clauses the vendor must tell us within 24 hours, and we then have 48 hours to notify SDAIA (BRE-05). Whether our contracts include this: to_confirm.
+Under the Standard Contractual Clauses the vendor must tell us within 24 hours, and we then have 48 hours to notify SDAIA (BRE-05). Hostinger's DPA only promises notice "without undue delay", with no hour limit, and Google's terms say "promptly and without undue delay" (see [transfer-risk.md](transfer-risk.md)). Getting a 24-hour commitment: to_confirm.

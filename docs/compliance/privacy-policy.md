@@ -1,0 +1,179 @@
+# Privacy Policy Text for BoostSEO
+
+Rules: NOT-01, NOT-02, NOT-03, NOT-06, CON-07, RGT-06 · Source text for the site's privacy page and the comment form. The frontend shows it; this file is the reference.
+
+Items marked to_confirm must be filled in before publishing.
+
+---
+
+## النسخة العربية
+
+**آخر تحديث: 20 ديسمبر 2026**
+
+### 1. من نحن
+BoostSEO أداة مجانية لفحص تحسين محركات البحث، تديرها JX Tech Studio (الاسم الرسمي في السجل التجاري: to_confirm). الخدمة موجهة لمن هم في سن 18 سنة فأكثر.
+
+### 2. التواصل وسجل التحديثات
+مسؤول حماية البيانات (Data Protection Officer): info@jxtechstudio.com. سجل التعديلات في آخر هذه السياسة.
+
+### 3. البيانات التي نجمعها
+| البيانات | إلزامية أم اختيارية |
+|---|---|
+| اسمك ونص تعليقك، ووقت الموافقة على النشر | اختيارية: فقط إذا كتبت تعليقًا |
+| الرابط الذي تطلب فحصه، ونتيجة الفحص | إلزامية لإجراء الفحص |
+| عنوان IP الخاص بك، مؤقتًا | تلقائي |
+| بيانات الاستخدام وملفات تعريف الارتباط عبر Google Analytics وGoogle AdSense | تلقائي (to_confirm: آلية الموافقة على ملفات تعريف الارتباط) |
+
+لا نطلب بريدك الإلكتروني في التعليقات، ونرفض أي تعليق فيه بريد إلكتروني أو رقم جوال أو رقم هوية.
+
+### 4. لماذا نجمعها والأساس النظامي
+| الغرض | الأساس النظامي |
+|---|---|
+| نشر تعليقك للعموم | موافقتك |
+| فحص الرابط وإعداد التقرير | تنفيذ الخدمة التي تطلبها |
+| الحد من إساءة الاستخدام عبر عنوان IP | المصلحة المشروعة (أمن الشبكة) |
+| إثبات الموافقات والاستجابة لطلباتك وسجل الحذف | الالتزام النظامي |
+| سجلات الخادم لتشغيل الخدمة واكتشاف الأعطال والهجمات | المصلحة المشروعة (أمن الشبكة) |
+| الإحصاءات والإعلانات | to_confirm |
+
+### 5. كيف نستخدمها
+نخزن التعليقات في قاعدة بيانات على خادمنا وننشر الاسم والتعليق ووقت النشر فقط. نفحص الرابط من خادمنا دون إرسال عنوان IP الخاص بك إلى الموقع المفحوص. لا نبيع بياناتك.
+
+### 6. مع من نشاركها
+| الجهة | ما تتلقاه | الدولة | التكرار |
+|---|---|---|---|
+| الجمهور | اسمك وتعليقك ووقت النشر | عام | مستمر |
+| Hostinger (الاستضافة) | جميع بيانات الخادم | ليتوانيا | مستمر |
+| Google Analytics | بيانات الاستخدام وملفات تعريف الارتباط | أي دولة لدى Google فيها منشآت | مستمر |
+| Google AdSense | بيانات الإعلانات وملفات تعريف الارتباط | أي دولة لدى Google فيها منشآت | مستمر |
+| الموقع الذي تطلب فحصه | الرابط فقط | حسب الموقع | مرة لكل فحص |
+
+### 7. أين نخزنها وكم نحتفظ بها
+خوادمنا لدى Hostinger في فيلنيوس، ليتوانيا، حتى ديسمبر 2027 تقريبًا، وقد تنتقل بعدها وسنحدّث هذه السياسة. النقل خارج المملكة يعتمد على البنود التعاقدية القياسية.
+
+| البيانات | مدة الحفظ |
+|---|---|
+| التعليقات | طوال مدة نشرها، وتُحذف عند طلبك أو سحب موافقتك |
+| عنوان IP | في الذاكرة فقط لمدة قصيرة لمنع تكرار الطلبات (30 أو 60 ثانية، ويُمسح مع الطلبات التالية أو عند إعادة التشغيل)، ولا يُحفظ في قاعدة البيانات |
+| الرابط ونتيجة الفحص | ساعة واحدة في الذاكرة، وملف PDF يُحذف بعد إرساله |
+| سجل الحذف (بدون محتوى) | 5 سنوات ثم يُحذف تلقائيًا |
+| سجلات طلباتك | 5 سنوات من إغلاق الطلب ثم تُحذف تلقائيًا |
+| سجلات الخادم | to_confirm |
+| النسخ الاحتياطية | to_confirm |
+| Google Analytics | to_confirm (شهران أو 14 شهرًا حسب الإعداد) |
+
+الحذف نهائي من قاعدة البيانات. للأمان: انظر الإجراءات المطبقة في الخادم (to_confirm: وصف مختصر يعتمده الفريق).
+
+### 8. حقوقك
+لك الحق في: العلم، والوصول إلى بياناتك، والحصول على نسخة منها بصيغة JSON، وتصحيحها، وحذفها، وسحب موافقتك، والاعتراض على معالجتها، وتقييد معالجتها، والشكوى إلى الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا)، والتعويض وفق النظام.
+
+أرسل طلبك إلى info@jxtechstudio.com. للتحقق من هويتك سنطلب منك نص تعليقك وتاريخ نشره. نرد خلال 30 يومًا، ويمكن تمديدها 30 يومًا أخرى مع إشعارك بالسبب. ممارسة حقوقك مجانية. عند الاعتراض نخفي التعليق حتى ننتهي من مراجعته. سحب الموافقة يعني حذف تعليقك.
+
+التعليقات المنشورة قبل 20 ديسمبر 2026 لم تُسجّل موافقتها، فأخفيناها ولم نحذفها، ويمكنك طلب حذفها أو نسخة منها.
+
+للإبلاغ عن تعليق فيه بيانات شخصية لك أو لغيرك، راسل info@jxtechstudio.com، وسنخفيه ونقرر بشأنه خلال 72 ساعة.
+
+### 9. الشكاوى
+راسل مسؤول حماية البيانات على info@jxtechstudio.com، ونرد خلال 30 يومًا. إن لم تُحل شكواك، يمكنك التقدم إلى سدايا (sdaia.gov.sa) أو منصة حوكمة البيانات الوطنية (dgp.sdaia.gov.sa).
+
+### 10. الذكاء الاصطناعي
+لا نستخدم الذكاء الاصطناعي في الفحص. النتيجة تُحسب بقواعد ثابتة على صفحات الويب، ولا نتخذ أي قرار آلي بشأن الأشخاص.
+
+---
+
+## English version
+
+**Last updated: 20 December 2026**
+
+### 1. Who we are
+BoostSEO is a free SEO audit tool run by JX Tech Studio (official commercial-register name: to_confirm). The service is for people aged 18 and over.
+
+### 2. Contact and update history
+Data Protection Officer: info@jxtechstudio.com. The change log is at the end of this policy.
+
+### 3. Data we collect
+| Data | Required or optional |
+|---|---|
+| Your name, your comment and the time you agreed to publish it | Optional: only if you post a comment |
+| The URL you ask us to audit, and the audit result | Required to run the audit |
+| Your IP address, briefly | Automatic |
+| Usage data and cookies through Google Analytics and Google AdSense | Automatic (to_confirm: cookie consent) |
+
+We do not ask for your email in comments, and we refuse any comment that contains an email address, a phone number or an ID number.
+
+### 4. Why we collect it and the legal basis
+| Purpose | Legal basis |
+|---|---|
+| Publishing your comment | Your consent |
+| Auditing the URL and producing the report | Performing the service you ask for |
+| Limiting abuse by IP address | Legitimate interest (network security) |
+| Proving consent, handling your requests, logging deletions | Legal obligation |
+| Server logs to run the service and find errors and attacks | Legitimate interest (network security) |
+| Analytics and advertising | to_confirm |
+
+### 5. How we use it
+We store comments in a database on our server and publish only the name, the comment and the time it was posted. We audit the URL from our server without sending your IP address to the audited site. We do not sell your data.
+
+### 6. Who we share it with
+| Recipient | What it receives | Country | How often |
+|---|---|---|---|
+| The public | Your name, comment and posting time | Public | Continuous |
+| Hostinger (hosting) | All data on our server | Lithuania | Continuous |
+| Google Analytics | Usage data and cookies | Any country where Google has facilities | Continuous |
+| Google AdSense | Advertising data and cookies | Any country where Google has facilities | Continuous |
+| The site you ask us to audit | The URL only | Depends on the site | Once per audit |
+
+### 7. Where we store it and for how long
+Our servers are with Hostinger in Vilnius, Lithuania, until about December 2027. They may move after that, and we will update this policy. Transfers outside the Kingdom rely on Standard Contractual Clauses.
+
+| Data | Kept for |
+|---|---|
+| Comments | While published; deleted when you ask or withdraw consent |
+| IP address | In memory only, briefly, to limit repeated requests (30 or 60 seconds; cleared on later requests or on restart). Never written to the database |
+| URL and audit result | One hour in memory; the PDF file is deleted after it is sent |
+| Deletion log (no content) | 5 years, then deleted automatically |
+| Records of your requests | 5 years after the request is closed, then deleted automatically |
+| Server logs | to_confirm |
+| Backups | to_confirm |
+| Google Analytics | to_confirm (2 or 14 months, depending on the setting) |
+
+Deletion from the database is permanent. Security measures on the server: to_confirm (a short description approved by the team).
+
+### 8. Your rights
+You have the right to be informed, to access your data, to get a copy in JSON, to correct it, to have it deleted, to withdraw your consent, to object to processing, to restrict processing, to complain to the Saudi Data & AI Authority (SDAIA), and to compensation under the law.
+
+Send your request to info@jxtechstudio.com. To confirm it is you, we will ask for the text of your comment and the date you posted it. We reply within 30 days, which may be extended by another 30 days with a notice explaining why. Exercising your rights is free. If you object, we hide the comment while we review it. Withdrawing consent means deleting your comment.
+
+Comments posted before 20 December 2026 have no recorded consent, so we hid them; they are not deleted, and you can ask for yours to be deleted or for a copy.
+
+To report a comment that contains personal data about you or someone else, write to info@jxtechstudio.com. We hide it and decide within 72 hours.
+
+### 9. Complaints
+Write to the Data Protection Officer at info@jxtechstudio.com; we reply within 30 days. If your complaint is not resolved, you can contact SDAIA (sdaia.gov.sa) or the National Data Governance Platform (dgp.sdaia.gov.sa).
+
+### 10. Artificial intelligence
+We do not use AI in the audit. The score comes from fixed rules applied to web pages, and we make no automated decisions about people.
+
+---
+
+## Consent checkbox (CON-02, CON-03)
+
+Not ticked by default. Version `comment-publish-v1`:
+
+- **عربي:** أوافق على نشر اسمي وتعليقي
+- **English:** I agree to publish my name and comment.
+
+## Notice under the comment form (NOT-03)
+
+**عربي:** تنشر JX Tech Studio اسمك وتعليقك للعموم بموافقتك، ويُحفظان لدى Hostinger في ليتوانيا حتى تطلب حذفهما. لا تكتب بريدًا أو جوالًا أو رقم هوية. [سياسة الخصوصية]
+
+**English:** With your consent, JX Tech Studio publishes your name and comment and stores them with Hostinger in Lithuania until you ask us to delete them. Don't include emails, phone or ID numbers. [Privacy Policy]
+
+---
+
+## Change log (NOT-06)
+
+| Date | Change |
+|---|---|
+| 2026-12-20 | New policy: comments without email, consent to publish, refusal of contact details, old comments without consent hidden, privacy requests by email within 30 days, reports handled within 72 hours, minimum age 18 (was 13), server location, vendors and legal bases added |
+| 2026-06-27 | Previous version on the site (`frontend/src/pages/PrivacyPolicy.jsx`) |

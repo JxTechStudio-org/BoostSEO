@@ -12,9 +12,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 import app.api.analyze as analyze_mod
+from app.api import comments as comments_api
 from app.core import audit_cache, job_store, url_guard
 from app.main import app
 from app.services import analysis_runner, fetcher, seo_engine
+from app.services.comments_store import CommentsStore
 
 STEPS = ["fetching_page", "checking_page", "checking_links", "scoring"]
 URL = "https://example.com/?email=fake.person@example.com"
@@ -39,7 +41,9 @@ def _clean_state():
 
 
 @pytest.fixture
-def client():
+def client(tmp_path, monkeypatch):
+    # Starting the app also cleans up the comments database: use a temporary one.
+    monkeypatch.setattr(comments_api, "_store", CommentsStore(tmp_path / "comments.db"))
     # The context manager keeps one event loop alive between requests, as uvicorn
     # does, so background analyses keep running after the POST has returned.
     with TestClient(app) as test_client:

@@ -53,12 +53,17 @@ app/
     analysis_runner.py #  run an analysis in the background, map progress and errors
     pdf_report.py    #   build the PDF report
     comments_store.py#   read/write the comments database
+    database.py      #   schema and upgrades of the SQLite database
+    privacy_requests.py # privacy requests and the deletion log
+  cli.py             # command-line tool for privacy requests
   core/              # shared helpers
     url_guard.py     #   SSRF protection (validate + pin DNS)
     rate_limit.py    #   per-client rate limiting
     job_store.py     #   state of background analyses (in memory)
     audit_cache.py   #   stored audit results for the PDF (in memory)
     constants.py     #   shared constants and CORS configuration
+    contact_filter.py #  refuse emails, phone and ID numbers in comments
+    log_redaction.py #   keep personal data out of the logs
 tests/               # pytest suite
 ```
 
@@ -233,12 +238,23 @@ Returns the PDF report for a stored audit result.
 
 ### GET /comments
 
-Returns the list of page comments.
+Returns the latest 100 visible comments: `id`, `name`, `body`, `created_at`.
+Hidden comments are not returned: those under an objection or a report, and
+those posted before consent was recorded.
 
 ### POST /comments
 
-Adds a comment. Body: `name`, `email`, `body`, plus a hidden `website` field
-used as a spam honeypot.
+Adds a comment. Body:
+
+- `name` (up to 100 characters) and `body` (up to 2000), not blank, with no
+  email address, phone number or Saudi ID number (otherwise `422`).
+- `consent`: must be the JSON value `true`, meaning the visitor ticked
+  "أوافق على نشر اسمي وتعليقي" ("I agree to publish my name and comment.");
+  missing or `false` returns `422`. The server
+  stores the consent text version and time with the comment.
+- `website`: hidden spam honeypot.
+
+An `email` field is no longer collected: if sent, it is ignored and never stored.
 
 ### POST /contact
 
@@ -259,6 +275,15 @@ Sends a contact message. Body: `email`, `message`. (In progress.)
 - **Security headers** (HSTS and related) are set at the server-level nginx, not
   in this repository.
 
+## Privacy requests
+
+Requests arrive by email and are handled with a command-line tool inside the
+container, for example `docker exec boostseo-backend python -m app.cli list`.
+See `docs/compliance/requests-runbook.md`.
+
+The production container runs as uid 10001. An existing volume owned by root
+must be changed once before deploying; see `docs/compliance/security.md`.
+
 ## Known limits
 
 - **One worker only.** Background analyses, stored results and rate limits live
@@ -274,7 +299,6 @@ Sends a contact message. Body: `email`, `message`. (In progress.)
 ## Future improvements
 
 - **Remove `GET /analyze`** once the frontend uses `POST /analyze`.
-
 - **Persist stored results.** Jobs and audit results are kept in memory, so they don't
   survive a restart and aren't shared across multiple workers or instances. A
   shared store such as Redis would fix both and let the PDF download scale past a

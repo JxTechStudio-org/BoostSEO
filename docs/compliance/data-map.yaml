@@ -1,37 +1,100 @@
-# Record of processing activities for the BoostSEO backend (COMPLIANCE: DOC-01, DATA-02).
+# Record of processing activities for BoostSEO (COMPLIANCE: DOC-01, DATA-02).
 # "to_confirm" marks a fact that the code cannot show and the team still has to confirm.
 # backend/tests/test_data_map.py fails if a stored column is missing here (DEV-02).
+# Vendor facts come from the vendors' official pages, read on 2026-12-20 (sources below).
 project: boostseo
-version: 1
-last_updated: 2026-12-22
-role: controller            # ROLE-01: assumes BoostSEO is JX's own product; to_confirm
+version: 2
+last_updated: 2026-12-23
+role: controller            # ROLE-01: BoostSEO is a JX Tech Studio product
 controller:
   name: JX Tech Studio      # official commercial-register name: to_confirm
-  contact: info@jxtechstudio.com
-dpo: to_confirm             # DOC-04
-registered_in_dgp: to_confirm   # DOC-03, BRE-01
-tags: [PD, XFER, MINOR]     # XFER is a precaution: the server country is not confirmed
+  contact: Data Protection Officer, info@jxtechstudio.com
+dpo:                        # DOC-04
+  name: Data Protection Officer
+  email: info@jxtechstudio.com
+registered_in_dgp: false    # DOC-03, BRE-01: needs a commercial register; required before launch
+tags: [PD, XFER, MINOR]
 
 # Data stored in the database. Each name is a table, each field a column.
 datasets:
   - name: comments
     classification: restricted          # DATA-03
-    storage:
-      provider: to_confirm
-      region: to_confirm
-      country: to_confirm               # XFER-01
+    storage: &server
+      provider: Hostinger
+      region: Vilnius
+      country: LT                       # XFER-01: Lithuania, until about December 2027, may move after
       technology: SQLite file on the Docker volume boostseo_boostseo-comments-data
+      backups: on the same server        # SEC-07
     subjects: [visitors who post a comment]
     fields:
-      - { name: id,         purpose: public_comments, legal_basis: to_confirm, sensitive: false, required: true }
-      - { name: name,       purpose: public_comments, legal_basis: to_confirm, sensitive: false, required: true }
-      # DATA-01 gap: required by the API, but no code reads it.
-      - { name: email,      purpose: comment_contact, legal_basis: to_confirm, sensitive: false, required: true }
+      - { name: id,              purpose: public_comments, legal_basis: consent, sensitive: false, required: true }
+      - { name: name,            purpose: public_comments, legal_basis: consent, sensitive: false, required: true }
       # Free text: a visitor could type sensitive data, although none is requested.
-      - { name: body,       purpose: public_comments, legal_basis: to_confirm, sensitive: false, required: true }
-      - { name: created_at, purpose: public_comments, legal_basis: to_confirm, sensitive: false, required: true }
-    retention: "to_confirm (currently kept with no time limit)"                # RET-01 gap
-    deletion: "to_confirm (currently manual SQL on the server, no deletion log)"  # RET-04, RET-05 gaps
+      # Emails, phone and ID numbers are refused (DIS-04).
+      - { name: body,            purpose: public_comments, legal_basis: consent, sensitive: false, required: true }
+      - { name: created_at,      purpose: public_comments, legal_basis: consent, sensitive: false, required: true }
+      # CON-03: version of the consent text shown and the time of consent.
+      # NULL for comments posted before consent was asked; those comments are hidden.
+      - { name: consent_version, purpose: consent_records, legal_basis: legal_obligation, sensitive: false, required: false }
+      - { name: consent_at,      purpose: consent_records, legal_basis: legal_obligation, sensitive: false, required: false }
+      # RGT-05, DIS-04: 1 while an objection or a report is checked, and for comments
+      # posted before consent was recorded (hidden at the upgrade); 1 means not shown.
+      - { name: hidden,          purpose: privacy_requests, legal_basis: legal_obligation, sensitive: false, required: true }
+    retention: "while published; deleted when the person asks or withdraws consent (RET-01)"
+    deletion: "hard delete with secure_delete, logged in deletion_log; backups not covered yet (RET-04, SEC-07)"
+
+  - name: deletion_log
+    classification: restricted
+    storage: *server
+    subjects: [people whose data was deleted]
+    fields:
+      # The log never holds deleted content: only a reference such as comment:12.
+      - { name: id,            purpose: deletion_records, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: subject_ref,   purpose: deletion_records, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: data_category, purpose: deletion_records, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: records,       purpose: deletion_records, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: reason,        purpose: deletion_records, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: technique,     purpose: deletion_records, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: scope,         purpose: deletion_records, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: request_id,    purpose: deletion_records, legal_basis: legal_obligation, sensitive: false, required: false }
+      - { name: executed_at,   purpose: deletion_records, legal_basis: legal_obligation, sensitive: false, required: true }
+    retention: "5 years from executed_at, then deleted automatically at start-up and daily (RET-05)"
+    deletion: "hard delete with secure_delete"
+
+  - name: data_subject_requests
+    classification: restricted
+    storage: *server
+    subjects: [people who send a privacy request]
+    fields:
+      # No email address or name is stored: the request is linked to a comment id only.
+      # type "report" is a report about someone else's comment, due in 72 hours (DIS-04).
+      - { name: id,          purpose: privacy_requests, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: type,        purpose: privacy_requests, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: channel,     purpose: privacy_requests, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: received_at, purpose: privacy_requests, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: due_at,      purpose: privacy_requests, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: comment_id,  purpose: privacy_requests, legal_basis: legal_obligation, sensitive: false, required: false }
+      - { name: verified_at, purpose: privacy_requests, legal_basis: legal_obligation, sensitive: false, required: false }
+      - { name: status,      purpose: privacy_requests, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: outcome,     purpose: privacy_requests, legal_basis: legal_obligation, sensitive: false, required: false }
+      - { name: closed_at,   purpose: privacy_requests, legal_basis: legal_obligation, sensitive: false, required: false }
+    retention: "5 years from closed_at, then deleted automatically at start-up and daily; open requests are kept"
+    deletion: "hard delete with secure_delete"
+
+  - name: data_actions_log
+    classification: restricted
+    storage: *server
+    subjects: [commenters whose comments were hidden in bulk]
+    fields:
+      # Counts and categories only, never content: e.g. 12 comments hidden, no consent record.
+      - { name: id,            purpose: deletion_records, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: action,        purpose: deletion_records, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: data_category, purpose: deletion_records, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: records,       purpose: deletion_records, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: reason,        purpose: deletion_records, legal_basis: legal_obligation, sensitive: false, required: true }
+      - { name: executed_at,   purpose: deletion_records, legal_basis: legal_obligation, sensitive: false, required: true }
+    retention: "5 years from executed_at, then deleted automatically at start-up and daily"
+    deletion: "hard delete with secure_delete"
 
 # Data held only in memory, in a temporary file or in logs. Never written to the database.
 transient_data:
@@ -81,57 +144,97 @@ transient_data:
 purposes:                               # CON-01
   - id: public_comments
     description: Show visitors' comments publicly on the site.
-    legal_basis: to_confirm
-    consent_required: to_confirm
-  - id: comment_contact
-    description: Contact a commenter later. Stated in the design document only; not implemented.
-    legal_basis: to_confirm
-    consent_required: to_confirm
+    legal_basis: consent                # CON-02: a separate checkbox, never pre-ticked (frontend)
+    consent_required: true
+  - id: consent_records
+    description: Prove which consent text was agreed to and when (CON-03).
+    legal_basis: legal_obligation
+    consent_required: false
+  - id: privacy_requests
+    description: Handle access, correction, objection, deletion and withdrawal requests (RGT-01 to RGT-05), and reports of comments (DIS-04).
+    legal_basis: legal_obligation
+    consent_required: false
+  - id: deletion_records
+    description: Record every destruction of personal data, and bulk hiding of comments (RET-05).
+    legal_basis: legal_obligation
+    consent_required: false
   - id: abuse_prevention
     description: Limit the number of requests per IP address.
-    legal_basis: legitimate_interest    # proposed; see legitimate-interest.md (draft, CON-06)
+    legal_basis: legitimate_interest    # approved assessment: legitimate-interest.md (CON-06)
     consent_required: false
   - id: seo_audit
     description: Fetch the URL a visitor submits, audit the page and produce a PDF report.
-    legal_basis: to_confirm
-    consent_required: to_confirm
+    legal_basis: contract               # performing the service the visitor asks for
+    consent_required: false
   - id: operations
     description: Run the service and investigate errors.
-    legal_basis: to_confirm
-    consent_required: to_confirm
+    legal_basis: legitimate_interest    # network security; assessment in legitimate-interest.md
+    consent_required: false
 
-vendors:                                # VEN-01
-  - name: to_confirm
-    service: server hosting
+vendors:                                # VEN-01, VEN-02, BRE-05
+  - name: Hostinger (Hostinger International Ltd, Cyprus)
+    service: server hosting (VPS) for the frontend, the backend, the database and its backups
     receives: [all backend data]
-    country: to_confirm
-    transfer_basis: to_confirm
-    retains_data: to_confirm
-    dpa_signed: to_confirm
+    country: LT                         # data center chosen by us: Vilnius, Lithuania
+    transfer_basis: scc                 # see transfer-risk.md; the DPA uses the EU SCCs, not SDAIA's
+    retains_data: "deleted 30 days after the contract ends; backup period not stated"
+    trains_on_data: to_confirm          # not stated for hosted content in the privacy policy
+    breach_notice: "without undue delay; no hour limit (DPA 7.1)"   # BRE-05 asks for 24 hours
+    dpa_signed: false                   # part of the Terms of Service; to accept from the company account before launch
+    sub_processors: [AWS EMEA SARL, Google Cloud EMEA Limited, Cloudflare Inc., MailChannels Corporation,
+                     Proofpoint Inc., Anthropic Ireland Limited, spectra tech UAB, Vonage B.V.]
+    sub_processor_countries: to_confirm
+    sources:
+      - { url: "https://www.hostinger.com/legal/dpa", page_date: "2026-11-27", read: "2026-12-20" }
+      - { url: "https://www.hostinger.com/legal/privacy-policy", page_date: "2026-12-15", read: "2026-12-20" }
+  - name: Google Analytics 4 (Google)
+    service: site analytics, loaded by the frontend and not by the backend
+    receives: [IP address, browser and device data, pages visited, cookies]
+    country: "any country where Google or its sub-processors have facilities"
+    transfer_basis: scc                 # Google Ads Data Processing Terms
+    retains_data: "2 or 14 months, set in the GA property; current setting to_confirm"
+    trains_on_data: to_confirm          # not stated; the "Google products & services" sharing setting to_confirm
+    breach_notice: "promptly and without undue delay (Ads Data Processing Terms 7.2.1)"
+    dpa_signed: false                   # accept the Ads Data Processing Terms in GA Account Settings before launch
     sub_processors: to_confirm
-  - name: Google (Analytics and AdSense)
-    service: analytics and advertising, loaded by the frontend and not by the backend
-    receives: [IP address, browser and device data, pages visited, cookies]   # from the privacy policy
-    country: to_confirm
-    transfer_basis: to_confirm
-    retains_data: to_confirm            # the privacy policy says 26 months for Analytics
-    dpa_signed: to_confirm
+    sources:
+      - { url: "https://support.google.com/analytics/answer/7667196", page_date: "not shown", read: "2026-12-20" }
+      - { url: "https://support.google.com/analytics/answer/16871531", page_date: "not shown", read: "2026-12-20" }
+      - { url: "https://support.google.com/analytics/answer/1011397", page_date: "not shown", read: "2026-12-20" }
+      - { url: "https://business.safety.google/adsprocessorterms/", page_date: "version 8.0, 2024-05-30", read: "2026-12-20" }
+  - name: Google AdSense (Google)
+    service: advertising, loaded by the frontend and not by the backend
+    receives: [IP address, cookies, pages visited, device data]
+    country: "any country where Google has facilities"
+    transfer_basis: to_confirm          # Google acts as an independent controller; AdSense coverage to_confirm
+    retains_data: "ad logs: part of the IP removed after 9 months, cookie data after 18 months"
+    trains_on_data: to_confirm
+    breach_notice: to_confirm
+    dpa_signed: false                   # Controller-Controller Data Protection Terms; acceptance to_confirm
     sub_processors: to_confirm
+    sources:
+      - { url: "https://business.safety.google/adscontrollerterms/", page_date: "version 8.0, 2024-05-30", read: "2026-12-20" }
+      - { url: "https://policies.google.com/technologies/ads", page_date: "not shown", read: "2026-12-20" }
 
 disclosures:                            # DIS-03
   - recipient: the public
     data: [name, body, created_at]
     purpose: public_comments
-    method: GET /comments (email is never returned)
+    method: GET /comments (hidden comments are not returned)
     frequency: continuous
   - recipient: the audited website, and up to 20 sites linked from its page
     data: [the submitted URL or the linked URL]
     purpose: seo_audit
     method: outbound HTTP request from the server (the visitor's IP address is not sent)
     frequency: once per audit
+  - recipient: the person who made an access request
+    data: [their comment, as JSON]
+    purpose: privacy_requests
+    method: email from info@jxtechstudio.com, after identity check (RGT-03)
+    frequency: on request
 
 ai_features: []                         # fixed scoring rules on web pages; no LLM or model
 
 dpia_required: false                    # DOC-02: backend only; Google tracking needs its own assessment
-security_measures: [ssrf_guard, rate_limiting, log_redaction]
-# Not confirmed or not in place: TLS and disk encryption (SEC-02), backups (SEC-07), audit log (SEC-04).
+security_measures: [ssrf_guard, rate_limiting, log_redaction, non_root_container, secure_delete]
+# Not in place or not confirmed: see security.md (SEC-01 to SEC-07).
