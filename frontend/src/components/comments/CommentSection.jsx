@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { getComments, submitComment } from '../../services/commentsService';
 
 const CONTACT_DETAILS_MESSAGE =
@@ -36,6 +37,7 @@ const normalizeText = (text) => {
             return digit;
         });
 };
+
 const containsContactDetails = (text) => {
     const normalized = normalizeText(text);
 
@@ -183,7 +185,7 @@ const CommentSection = () => {
                         className="mt-1"
                     />
                     <span>
-                        أوافق على نشر اسمي وتعليقي / I agree to publish my name and comment.
+                        I agree to publish my name and comment.
                     </span>
                 </label>
 
@@ -201,6 +203,19 @@ const CommentSection = () => {
                     {submitting ? 'Submitting…' : 'Submit Comment'}
                 </button>
             </form>
+
+            <p className="text-xs text-gray-400 leading-relaxed mb-6">
+                With your consent, JX Tech Studio publishes your name and
+                comment and stores them with Hostinger in Lithuania until
+                you ask us to delete them. Don't include emails, phone or ID
+                numbers.{' '}
+                <Link
+                    to="/privacy-policy"
+                    className="text-blue-400 hover:underline"
+                >
+                    Privacy Policy
+                </Link>
+            </p>
 
             <div className="space-y-3">
                 {comments.map((c) => (
