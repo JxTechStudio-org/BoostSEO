@@ -1,6 +1,6 @@
 # Legitimate Interest Assessments: Rate Limiting and Server Logs
 
-**Status: Approved by Jana** · Rule: CON-06 · Last updated: 2026-12-20
+**Status: Approved by Jana** · Rule: CON-06 · Last updated: 2026-12-23
 
 | Item | Assessment |
 |---|---|
@@ -15,7 +15,7 @@
 
 ## Server logs
 
-**Added 2026-12-20; approval: to_confirm** (the legal basis was chosen by the team; this assessment is new).
+**Status: Approved by Jana on 2026-12-23** · Added 2026-12-20
 
 | Item | Assessment |
 |---|---|

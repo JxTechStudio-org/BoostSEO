@@ -1,6 +1,6 @@
 # Security
 
-Rules: SEC-01 to SEC-07, DEV-01 · Last updated: 2026-12-20
+Rules: SEC-01 to SEC-07, DEV-01 · Last updated: 2026-12-23
 
 "to_confirm" means the repository cannot show it and Jana checks it on the server.
 
@@ -105,7 +105,9 @@ Use `docker exec` without `-u 0` for every later command, so no file in the volu
 
 ## 4. Backups (SEC-07)
 
-Backups are kept on the same server as the data, so one incident can destroy both. Their schedule, retention, encryption and a restore test are to_confirm (Jana). Backups made before this release still contain commenters' emails until they expire.
+Backups are kept on the same server as the data, so one incident can destroy both. Their schedule, retention, encryption and a restore test are to_confirm (Jana).
+
+Backups made before the release without emails is deployed still contain commenters' emails. **Decision (Jana, 2026-12-23):** they are left to expire on their own. The expiry date is recorded in [data-map.yaml](data-map.yaml) (`old_backups`): to_confirm. If such a backup is ever restored, the app removes the emails again and hides the old comments when it starts, but comments deleted since that backup come back and must be deleted again.
 
 ## 5. Known limitations
 

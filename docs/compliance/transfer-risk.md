@@ -1,6 +1,6 @@
 # Transfer Risk Assessment: Hosting in Lithuania
 
-Rules: XFER-01, XFER-02, XFER-03, XFER-05 · Last updated: 2026-12-20
+Rules: XFER-01, XFER-02, XFER-03, XFER-05 · Last updated: 2026-12-23
 
 ## 1. What is transferred (XFER-01)
 
@@ -28,7 +28,13 @@ Not used today. Moving to a Saudi cloud region would remove most of this assessm
 | (a) Lithuania on SDAIA's list of countries with adequate protection | Not verified: the SDAIA site could not be read on 2026-12-20. Check sdaia.gov.sa directly: to_confirm |
 | (b) Standard Contractual Clauses | The chosen route |
 
-**Gap to resolve before launch.** XFER-03 asks for SDAIA's Standard Contractual Clauses with their text unmodified. Hostinger's DPA, which is part of its Terms of Service, uses the **EU** SCCs (Decision 2021/914, Modules 2 and 3), not SDAIA's. Whether Hostinger will sign SDAIA's clauses, or another route is needed: to_confirm.
+**Known gap, open (recorded 2026-12-23).** XFER-03 asks for SDAIA's Standard Contractual Clauses with their text unmodified. Hostinger's DPA, which is part of its Terms of Service, uses the **EU** SCCs (Decision 2021/914, Modules 2 and 3), not SDAIA's. So the transfer has no confirmed route under XFER-03 yet.
+
+| | |
+|---|---|
+| Decision | Pending. To be made **before launch**, together with Bayanuk (بيانك), because both products run on the same Hostinger server and need the same answer |
+| Options | Hostinger signs SDAIA's clauses, Lithuania is confirmed on SDAIA's adequacy list (route a), or the hosting moves (section 2) |
+| Until then | Nothing changes in the code or the hosting |
 
 ## 4. Recipient safeguards (from Hostinger's official pages, read 2026-12-20)
 
@@ -49,8 +55,8 @@ Not used today. Moving to a Saudi cloud region would remove most of this assessm
 | Access by Lithuanian or EU authorities | Low | Low: comments are already public | Data minimised: no emails, phones or IDs stored |
 | Hosting provider staff or sub-processor access | Low | Medium | DPA confidentiality; database not encrypted at rest (see security.md) |
 | Breach reported late | Medium | Medium | DPA has no hour limit; ask Hostinger for 24 hours: to_confirm |
-| Backups keep deleted data | Medium | Medium | Backup review by Jana: to_confirm |
-| Contract route not valid under XFER-03 | Medium | High | Resolve the SDAIA SCC gap in section 3 before launch |
+| Old backups keep commenters' emails | Medium | Medium | Left to expire on their own (Jana, 2026-12-23); expiry date to_confirm in data-map.yaml |
+| Contract route not valid under XFER-03 | Medium | High | Known gap: decide before launch, together with Bayanuk (section 3) |
 
 ## 6. Decision
 

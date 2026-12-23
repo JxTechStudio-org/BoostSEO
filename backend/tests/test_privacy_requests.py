@@ -415,3 +415,40 @@ def test_list_shows_hours_left(db_path, store):
 
     assert listed["hours_left"] == 70
     assert listed["days_left"] == 2
+
+
+# ── comments posted before consent was recorded (CON-03) ─────────────────────
+
+def _add_without_consent(db_path, store):
+    """A comment as the upgrade leaves it: no consent record, hidden."""
+    comment = _add(store)
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "UPDATE comments SET consent_version = NULL, consent_at = NULL, hidden = 1 WHERE id = ?",
+        (comment["id"],),
+    )
+    conn.commit()
+    conn.close()
+    return comment["id"]
+
+
+def test_a_comment_without_consent_cannot_be_shown_again(db_path, store):
+    # Jana's decision, 2026-12-23: these comments stay hidden.
+    comment_id = _add_without_consent(db_path, store)
+    request_id = pr.register(db_path, "report", comment_id=comment_id)
+
+    with pytest.raises(pr.RequestError, match="no recorded consent"):
+        pr.unhide(db_path, request_id)
+
+    assert _rows(db_path, "SELECT hidden FROM comments") == [{"hidden": 1}]
+    pr.close(db_path, request_id, outcome="not_upheld")     # the request can still be closed
+    assert store.list_comments() == []
+
+
+def test_a_comment_without_consent_can_still_be_deleted(db_path, store):
+    comment_id = _add_without_consent(db_path, store)
+    request_id = pr.register(db_path, "report", comment_id=comment_id)
+
+    pr.delete(db_path, request_id)
+
+    assert _rows(db_path, "SELECT id FROM comments") == []
