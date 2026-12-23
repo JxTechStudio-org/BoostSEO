@@ -1,6 +1,6 @@
 # Privacy Requests Runbook
 
-Rules: RGT-01 to RGT-05, CON-05, DIS-04, RET-03, RET-05 · Last updated: 2026-12-20
+Rules: RGT-01 to RGT-05, CON-05, DIS-04, RET-03, RET-05 · Last updated: 2026-12-23
 
 Requests arrive by email to **info@jxtechstudio.com**. There is no public endpoint: the team handles them with a command-line tool inside the backend container. Exercising rights is free.
 
@@ -60,12 +60,12 @@ Anyone can report a comment to info@jxtechstudio.com, for example because it con
    `docker exec boostseo-backend python -m app.cli hide 3`
 3. Decide within 72 hours:
    - Upheld: `delete 3`. The deletion is logged with the reason `reported_content`.
-   - Not upheld: `unhide 3`, then `close 3 --outcome not_upheld`.
+   - Not upheld: `unhide 3`, then `close 3 --outcome not_upheld`. For an old comment without consent, skip `unhide` (see below).
 4. Reply to the reporter by email. Do not send them the comment's data.
 
 ## Old comments
 
-Comments posted before 2026-12-20 have no recorded consent, so the upgrade hid them all and wrote the number in `data_actions_log`. They are kept, not deleted. A commenter can still ask for theirs to be deleted or exported through the usual steps.
+Comments posted before the site recorded consent have no proof of it, so the upgrade hid them all and wrote the number in `data_actions_log`. **Decision (Jana, 2026-12-23): they stay hidden.** `GET /comments` never returns them, and `unhide` refuses them. They are kept, not deleted. A commenter can still ask for theirs to be deleted or exported through the usual steps.
 
 ## How long records are kept
 
@@ -75,4 +75,4 @@ Closed requests, `deletion_log` and `data_actions_log` are kept for 5 years and 
 
 `delete` removes the row with SQLite's secure delete and logs it in `deletion_log`: a reference such as `comment:12`, the category, the reason and the time, never the content. The log is kept for 5 years and then deleted automatically.
 
-Backups on the server are **not** covered yet: a deleted comment stays in older backups until they expire (RET-04, SEC-07). Their review is with Jana.
+Backups on the server are **not** changed: a deleted comment stays in older backups until they expire on their own (Jana, 2026-12-23). The period is to_confirm in [data-map.yaml](data-map.yaml) (RET-04, SEC-07).

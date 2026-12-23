@@ -45,7 +45,9 @@ class CommentsStore:
         try:
             rows = conn.execute(
                 # COMPLIANCE: RGT-05 - a hidden comment is not shown while an objection is checked.
-                "SELECT id, name, body, created_at FROM comments WHERE hidden = 0"
+                # COMPLIANCE: CON-03 - a comment without recorded consent is never shown.
+                "SELECT id, name, body, created_at FROM comments"
+                " WHERE hidden = 0 AND consent_version IS NOT NULL"
                 " ORDER BY id DESC LIMIT ?",
                 (limit,),
             ).fetchall()

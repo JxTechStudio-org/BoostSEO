@@ -1,6 +1,6 @@
 # Breach Response Runbook
 
-Rules: BRE-01 to BRE-06 · Last updated: 2026-12-20
+Rules: BRE-01 to BRE-06 · Last updated: 2026-12-23
 
 ## Contacts
 
@@ -13,7 +13,7 @@ Rules: BRE-01 to BRE-06 · Last updated: 2026-12-20
 | Account on dgp.sdaia.gov.sa | Not registered yet: needs a commercial register, and is required before launch. Without it we cannot submit a notification (BRE-01, DOC-03). |
 
 ## What could be exposed
-- The `comments` table: names, comment text, dates and consent records. Emails are no longer stored, but backups made before 2026-12-20 still contain them.
+- The `comments` table: names, comment text, dates and consent records. Emails are no longer stored once the release without them is deployed, but backups made before that deploy still contain them until they expire (`old_backups` in data-map.yaml).
 - The `data_subject_requests` and `deletion_log` tables: request types, dates and comment ids.
 - Server logs, and audit results held in memory.
 - See [data-map.yaml](data-map.yaml) for the full list.

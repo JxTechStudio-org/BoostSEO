@@ -4,10 +4,10 @@
 # Vendor facts come from the vendors' official pages, read on 2026-12-20 (sources below).
 project: boostseo
 version: 2
-last_updated: 2026-12-20
+last_updated: 2026-12-23
 role: controller            # ROLE-01: BoostSEO is a JX Tech Studio product
 controller:
-  name: JX Tech Studio      # official commercial-register name: to_confirm
+  name: JX Tech Studio      # used until the commercial register is issued (Jana, 2026-12-23)
   contact: Data Protection Officer, info@jxtechstudio.com
 dpo:                        # DOC-04
   name: Data Protection Officer
@@ -34,14 +34,20 @@ datasets:
       - { name: body,            purpose: public_comments, legal_basis: consent, sensitive: false, required: true }
       - { name: created_at,      purpose: public_comments, legal_basis: consent, sensitive: false, required: true }
       # CON-03: version of the consent text shown and the time of consent.
-      # NULL for comments posted before consent was asked; those comments are hidden.
+      # NULL for comments posted before consent was asked. They stay hidden for good:
+      # GET /comments never returns them and unhide refuses them (Jana, 2026-12-23).
       - { name: consent_version, purpose: consent_records, legal_basis: legal_obligation, sensitive: false, required: false }
       - { name: consent_at,      purpose: consent_records, legal_basis: legal_obligation, sensitive: false, required: false }
       # RGT-05, DIS-04: 1 while an objection or a report is checked, and for comments
       # posted before consent was recorded (hidden at the upgrade); 1 means not shown.
       - { name: hidden,          purpose: privacy_requests, legal_basis: legal_obligation, sensitive: false, required: true }
     retention: "while published; deleted when the person asks or withdraws consent (RET-01)"
-    deletion: "hard delete with secure_delete, logged in deletion_log; backups not covered yet (RET-04, SEC-07)"
+    deletion: "hard delete with secure_delete, logged in deletion_log; backups expire on their own (see old_backups)"
+    old_backups:                        # RET-04: backups that still hold commenters' emails
+      decision: left to expire, not edited or deleted by hand (Jana, 2026-12-23)
+      last_backup_with_emails: to_confirm   # the last one before the release without emails is deployed
+      retention: to_confirm                 # how long the server keeps a backup (waiting for Jana)
+      expire_on: to_confirm                 # last_backup_with_emails + retention
 
   - name: deletion_log
     classification: restricted
@@ -156,15 +162,27 @@ purposes:                               # CON-01
     consent_required: false
   - id: operations
     description: Run the service and investigate errors.
-    legal_basis: legitimate_interest    # network security; assessment in legitimate-interest.md
+    legal_basis: legitimate_interest    # network security; approved assessment: legitimate-interest.md
     consent_required: false
+  # The cookie banner is approved (Jana, 2026-12-23) but not live yet: until it is, the
+  # frontend loads both Google scripts without consent. Required before launch.
+  - id: site_analytics
+    description: Measure visits with Google Analytics.
+    legal_basis: consent                # CON-02: its own choice in the cookie banner
+    consent_required: true
+  - id: advertising
+    description: Show ads with Google AdSense.
+    legal_basis: consent                # CON-02: its own choice, separate from analytics
+    consent_required: true
 
 vendors:                                # VEN-01, VEN-02, BRE-05
   - name: Hostinger (Hostinger International Ltd, Cyprus)
     service: server hosting (VPS) for the frontend, the backend, the database and its backups
     receives: [all backend data]
     country: LT                         # data center chosen by us: Vilnius, Lithuania
-    transfer_basis: scc                 # see transfer-risk.md; the DPA uses the EU SCCs, not SDAIA's
+    # KNOWN GAP (XFER-03): these are the EU SCCs, not SDAIA's. Decision before launch,
+    # together with Bayanuk, which is on the same server. See transfer-risk.md, section 3.
+    transfer_basis: scc
     retains_data: "deleted 30 days after the contract ends; backup period not stated"
     trains_on_data: to_confirm          # not stated for hosted content in the privacy policy
     breach_notice: "without undue delay; no hour limit (DPA 7.1)"   # BRE-05 asks for 24 hours
@@ -180,7 +198,7 @@ vendors:                                # VEN-01, VEN-02, BRE-05
     receives: [IP address, browser and device data, pages visited, cookies]
     country: "any country where Google or its sub-processors have facilities"
     transfer_basis: scc                 # Google Ads Data Processing Terms
-    retains_data: "2 or 14 months, set in the GA property; current setting to_confirm"
+    retains_data: to_confirm            # waiting for Jana, who will read it from the GA settings
     trains_on_data: to_confirm          # not stated; the "Google products & services" sharing setting to_confirm
     breach_notice: "promptly and without undue delay (Ads Data Processing Terms 7.2.1)"
     dpa_signed: false                   # accept the Ads Data Processing Terms in GA Account Settings before launch

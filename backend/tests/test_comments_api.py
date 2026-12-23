@@ -296,3 +296,17 @@ def test_hidden_comments_are_not_returned(client, db_path):
     CommentsStore(db_path).set_hidden(created["id"], True)
 
     assert client.get("/comments").json() == []
+
+
+def test_comments_without_recorded_consent_are_never_returned(client, db_path):
+    # COMPLIANCE: CON-03 - even if the hidden flag were cleared by mistake.
+    client.post("/comments", json={"name": "Jane", "body": "Great tool!", "consent": True})
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "INSERT INTO comments (name, body, created_at, hidden)"
+        " VALUES ('Fake Person', 'Old comment', '2026-07-15T10:00:00+00:00', 0)"
+    )
+    conn.commit()
+    conn.close()
+
+    assert [c["body"] for c in client.get("/comments").json()] == ["Great tool!"]

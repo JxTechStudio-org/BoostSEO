@@ -147,6 +147,7 @@ def hide(db_path: Path, request_id: int) -> None:
 
 
 def unhide(db_path: Path, request_id: int) -> None:
+    """Show the linked comment again, unless it has no recorded consent (CON-03)."""
     _set_hidden(db_path, request_id, False)
 
 
@@ -317,6 +318,15 @@ def _set_hidden(db_path: Path, request_id: int, hidden: bool) -> None:
     conn = database.connect(db_path)
     try:
         request = _verified_request(conn, request_id)
+        if not hidden and conn.execute(
+            "SELECT 1 FROM comments WHERE id = ? AND consent_version IS NULL",
+            (request["comment_id"],),
+        ).fetchone():
+            # COMPLIANCE: CON-03 - comments posted before consent was recorded stay hidden.
+            raise RequestError(
+                f"Comment {request['comment_id']} has no recorded consent, so it stays hidden."
+                " Close the request without unhide."
+            )
         with database.transaction(conn):
             updated = conn.execute(
                 "UPDATE comments SET hidden = ? WHERE id = ?",

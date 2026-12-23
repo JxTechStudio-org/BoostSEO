@@ -2,16 +2,27 @@
 
 Rules: NOT-01, NOT-02, NOT-03, NOT-06, CON-07, RGT-06 · Source text for the site's privacy page and the comment form. The frontend shows it; this file is the reference.
 
-Items marked to_confirm must be filled in before publishing.
+Items marked to_confirm must be filled in before publishing:
+
+| Open item | Section | Waiting for |
+|---|---|---|
+| **Google Analytics retention period** | 7 | **Jana, from the Google Analytics settings.** Do not publish a number before then |
+| Backup retention period | 7 | Jana |
+| Server log retention period | 7 | Jana (Docker log settings on the server) |
+| Transfer clauses: EU or SDAIA's | 7 | Decision before launch, together with Bayanuk ([transfer-risk.md](transfer-risk.md), section 3) |
+| Cookie banner is live | 3, 4, 8 | Hind. The cookie wording below is only true once the banner works |
+| Short description of security measures | 7 | The team |
+
+"JX Tech Studio" is the name to use until the commercial register is issued (Jana, 2026-12-23).
 
 ---
 
 ## النسخة العربية
 
-**آخر تحديث: 20 ديسمبر 2026**
+**آخر تحديث: 23 ديسمبر 2026**
 
 ### 1. من نحن
-BoostSEO أداة مجانية لفحص تحسين محركات البحث، تديرها JX Tech Studio (الاسم الرسمي في السجل التجاري: to_confirm). الخدمة موجهة لمن هم في سن 18 سنة فأكثر.
+BoostSEO أداة مجانية لفحص تحسين محركات البحث، تديرها JX Tech Studio. الخدمة موجهة لمن هم في سن 18 سنة فأكثر.
 
 ### 2. التواصل وسجل التحديثات
 مسؤول حماية البيانات (Data Protection Officer): info@jxtechstudio.com. سجل التعديلات في آخر هذه السياسة.
@@ -22,7 +33,7 @@ BoostSEO أداة مجانية لفحص تحسين محركات البحث، ت�
 | اسمك ونص تعليقك، ووقت الموافقة على النشر | اختيارية: فقط إذا كتبت تعليقًا |
 | الرابط الذي تطلب فحصه، ونتيجة الفحص | إلزامية لإجراء الفحص |
 | عنوان IP الخاص بك، مؤقتًا | تلقائي |
-| بيانات الاستخدام وملفات تعريف الارتباط عبر Google Analytics وGoogle AdSense | تلقائي (to_confirm: آلية الموافقة على ملفات تعريف الارتباط) |
+| بيانات الاستخدام وملفات تعريف الارتباط عبر Google Analytics وGoogle AdSense | اختيارية: فقط إذا وافقت في بانر ملفات تعريف الارتباط |
 
 لا نطلب بريدك الإلكتروني في التعليقات، ونرفض أي تعليق فيه بريد إلكتروني أو رقم جوال أو رقم هوية.
 
@@ -34,7 +45,8 @@ BoostSEO أداة مجانية لفحص تحسين محركات البحث، ت�
 | الحد من إساءة الاستخدام عبر عنوان IP | المصلحة المشروعة (أمن الشبكة) |
 | إثبات الموافقات والاستجابة لطلباتك وسجل الحذف | الالتزام النظامي |
 | سجلات الخادم لتشغيل الخدمة واكتشاف الأعطال والهجمات | المصلحة المشروعة (أمن الشبكة) |
-| الإحصاءات والإعلانات | to_confirm |
+| الإحصاءات (Google Analytics) | موافقتك في بانر ملفات تعريف الارتباط |
+| الإعلانات (Google AdSense) | موافقتك في بانر ملفات تعريف الارتباط، بخيار منفصل |
 
 ### 5. كيف نستخدمها
 نخزن التعليقات في قاعدة بيانات على خادمنا وننشر الاسم والتعليق ووقت النشر فقط. نفحص الرابط من خادمنا دون إرسال عنوان IP الخاص بك إلى الموقع المفحوص. لا نبيع بياناتك.
@@ -60,16 +72,16 @@ BoostSEO أداة مجانية لفحص تحسين محركات البحث، ت�
 | سجلات طلباتك | 5 سنوات من إغلاق الطلب ثم تُحذف تلقائيًا |
 | سجلات الخادم | to_confirm |
 | النسخ الاحتياطية | to_confirm |
-| Google Analytics | to_confirm (شهران أو 14 شهرًا حسب الإعداد) |
+| Google Analytics | to_confirm: بانتظار رد جنى من إعدادات Google Analytics |
 
 الحذف نهائي من قاعدة البيانات. للأمان: انظر الإجراءات المطبقة في الخادم (to_confirm: وصف مختصر يعتمده الفريق).
 
 ### 8. حقوقك
 لك الحق في: العلم، والوصول إلى بياناتك، والحصول على نسخة منها بصيغة JSON، وتصحيحها، وحذفها، وسحب موافقتك، والاعتراض على معالجتها، وتقييد معالجتها، والشكوى إلى الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا)، والتعويض وفق النظام.
 
-أرسل طلبك إلى info@jxtechstudio.com. للتحقق من هويتك سنطلب منك نص تعليقك وتاريخ نشره. نرد خلال 30 يومًا، ويمكن تمديدها 30 يومًا أخرى مع إشعارك بالسبب. ممارسة حقوقك مجانية. عند الاعتراض نخفي التعليق حتى ننتهي من مراجعته. سحب الموافقة يعني حذف تعليقك.
+أرسل طلبك إلى info@jxtechstudio.com. للتحقق من هويتك سنطلب منك نص تعليقك وتاريخ نشره. نرد خلال 30 يومًا، ويمكن تمديدها 30 يومًا أخرى مع إشعارك بالسبب. ممارسة حقوقك مجانية. عند الاعتراض نخفي التعليق حتى ننتهي من مراجعته. سحب الموافقة على النشر يعني حذف تعليقك. ويمكنك تغيير اختيارك لملفات تعريف الارتباط في أي وقت من رابط "إعدادات ملفات تعريف الارتباط" أسفل الموقع.
 
-التعليقات المنشورة قبل 20 ديسمبر 2026 لم تُسجّل موافقتها، فأخفيناها ولم نحذفها، ويمكنك طلب حذفها أو نسخة منها.
+التعليقات المنشورة قبل أن نبدأ تسجيل الموافقة مخفية وتبقى مخفية، ولم نحذفها، ويمكنك طلب حذفها أو نسخة منها.
 
 للإبلاغ عن تعليق فيه بيانات شخصية لك أو لغيرك، راسل info@jxtechstudio.com، وسنخفيه ونقرر بشأنه خلال 72 ساعة.
 
@@ -83,10 +95,10 @@ BoostSEO أداة مجانية لفحص تحسين محركات البحث، ت�
 
 ## English version
 
-**Last updated: 20 December 2026**
+**Last updated: 23 December 2026**
 
 ### 1. Who we are
-BoostSEO is a free SEO audit tool run by JX Tech Studio (official commercial-register name: to_confirm). The service is for people aged 18 and over.
+BoostSEO is a free SEO audit tool run by JX Tech Studio. The service is for people aged 18 and over.
 
 ### 2. Contact and update history
 Data Protection Officer: info@jxtechstudio.com. The change log is at the end of this policy.
@@ -97,7 +109,7 @@ Data Protection Officer: info@jxtechstudio.com. The change log is at the end of 
 | Your name, your comment and the time you agreed to publish it | Optional: only if you post a comment |
 | The URL you ask us to audit, and the audit result | Required to run the audit |
 | Your IP address, briefly | Automatic |
-| Usage data and cookies through Google Analytics and Google AdSense | Automatic (to_confirm: cookie consent) |
+| Usage data and cookies through Google Analytics and Google AdSense | Optional: only if you agree in the cookie banner |
 
 We do not ask for your email in comments, and we refuse any comment that contains an email address, a phone number or an ID number.
 
@@ -109,7 +121,8 @@ We do not ask for your email in comments, and we refuse any comment that contain
 | Limiting abuse by IP address | Legitimate interest (network security) |
 | Proving consent, handling your requests, logging deletions | Legal obligation |
 | Server logs to run the service and find errors and attacks | Legitimate interest (network security) |
-| Analytics and advertising | to_confirm |
+| Analytics (Google Analytics) | Your consent in the cookie banner |
+| Advertising (Google AdSense) | Your consent in the cookie banner, as a separate choice |
 
 ### 5. How we use it
 We store comments in a database on our server and publish only the name, the comment and the time it was posted. We audit the URL from our server without sending your IP address to the audited site. We do not sell your data.
@@ -135,16 +148,16 @@ Our servers are with Hostinger in Vilnius, Lithuania, until about December 2027.
 | Records of your requests | 5 years after the request is closed, then deleted automatically |
 | Server logs | to_confirm |
 | Backups | to_confirm |
-| Google Analytics | to_confirm (2 or 14 months, depending on the setting) |
+| Google Analytics | to_confirm: waiting for Jana, from the Google Analytics settings |
 
 Deletion from the database is permanent. Security measures on the server: to_confirm (a short description approved by the team).
 
 ### 8. Your rights
 You have the right to be informed, to access your data, to get a copy in JSON, to correct it, to have it deleted, to withdraw your consent, to object to processing, to restrict processing, to complain to the Saudi Data & AI Authority (SDAIA), and to compensation under the law.
 
-Send your request to info@jxtechstudio.com. To confirm it is you, we will ask for the text of your comment and the date you posted it. We reply within 30 days, which may be extended by another 30 days with a notice explaining why. Exercising your rights is free. If you object, we hide the comment while we review it. Withdrawing consent means deleting your comment.
+Send your request to info@jxtechstudio.com. To confirm it is you, we will ask for the text of your comment and the date you posted it. We reply within 30 days, which may be extended by another 30 days with a notice explaining why. Exercising your rights is free. If you object, we hide the comment while we review it. Withdrawing consent to publish means deleting your comment. You can change your cookie choice at any time from the "Cookie settings" link at the bottom of the site.
 
-Comments posted before 20 December 2026 have no recorded consent, so we hid them; they are not deleted, and you can ask for yours to be deleted or for a copy.
+Comments posted before we started recording consent are hidden and stay hidden; they are not deleted, and you can ask for yours to be deleted or for a copy.
 
 To report a comment that contains personal data about you or someone else, write to info@jxtechstudio.com. We hide it and decide within 72 hours.
 
@@ -175,5 +188,6 @@ Not ticked by default. Version `comment-publish-v1`:
 
 | Date | Change |
 |---|---|
+| 2026-12-23 | Analytics and advertising only with consent in the cookie banner, old comments without consent stay hidden, "JX Tech Studio" as the name of the controller |
 | 2026-12-20 | New policy: comments without email, consent to publish, refusal of contact details, old comments without consent hidden, privacy requests by email within 30 days, reports handled within 72 hours, minimum age 18 (was 13), server location, vendors and legal bases added |
 | 2026-06-27 | Previous version on the site (`frontend/src/pages/PrivacyPolicy.jsx`) |
