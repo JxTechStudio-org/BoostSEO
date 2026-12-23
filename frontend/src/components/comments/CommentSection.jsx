@@ -22,16 +22,20 @@ const normalizeText = (text) => {
     return text
         .normalize('NFKC')
         .replace(/\p{Cf}/gu, '')
-        .replace(/\p{Nd}/gu, (digit) =>
-            String.fromCharCode(digit.codePointAt(0))
-                .replace(/[٠-٩۰-۹]/g, (number) =>
-                    String(
-                        '٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹'.indexOf(number) % 10
-                    )
-                )
-        );
-};
+        .replace(/\p{Nd}/gu, (digit) => {
+            const code = digit.codePointAt(0);
 
+            if (code >= 0x0660 && code <= 0x0669) {
+                return String(code - 0x0660);
+            }
+
+            if (code >= 0x06F0 && code <= 0x06F9) {
+                return String(code - 0x06F0);
+            }
+
+            return digit;
+        });
+};
 const containsContactDetails = (text) => {
     const normalized = normalizeText(text);
 
