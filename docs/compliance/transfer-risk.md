@@ -1,12 +1,12 @@
 # Transfer Risk Assessment: Hosting in Lithuania
 
-Rules: XFER-01, XFER-02, XFER-03, XFER-05 · Last updated: 2026-12-23
+Rules: XFER-01, XFER-02, XFER-03, XFER-05 · Last updated: 2026-12-24
 
 ## 1. What is transferred (XFER-01)
 
 | Item | Detail |
 |---|---|
-| Data | Comments (name, comment text, dates, consent records), privacy request records, deletion log, backend logs, and in memory: IP addresses, submitted URLs and audit results |
+| Data | Comments (name, comment text, dates, consent records), privacy request records, deletion log, backend logs, nginx logs (full IP address and audited URL), and in memory: IP addresses, submitted URLs and audit results |
 | Sensitive data | None requested. Emails, phone and ID numbers are refused in comments (DIS-04) |
 | People | Site visitors who comment, audit a URL or send a privacy request |
 | Recipient | Hostinger International Ltd (Cyprus), hosting provider and processor |
@@ -55,7 +55,7 @@ Not used today. Moving to a Saudi cloud region would remove most of this assessm
 | Access by Lithuanian or EU authorities | Low | Low: comments are already public | Data minimised: no emails, phones or IDs stored |
 | Hosting provider staff or sub-processor access | Low | Medium | DPA confidentiality; database not encrypted at rest (see security.md) |
 | Breach reported late | Medium | Medium | DPA has no hour limit; ask Hostinger for 24 hours: to_confirm |
-| Old backups keep commenters' emails | Medium | Medium | Left to expire on their own (Jana, 2026-12-23); expiry date to_confirm in data-map.yaml |
+| Old backups keep commenters' emails | Medium | Medium | Left to expire on their own (Jana, 2026-12-23); the last one expires 7 days after the release without emails is deployed to production |
 | Contract route not valid under XFER-03 | Medium | High | Known gap: decide before launch, together with Bayanuk (section 3) |
 
 ## 6. Decision

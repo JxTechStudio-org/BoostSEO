@@ -6,12 +6,12 @@ Items marked to_confirm must be filled in before publishing:
 
 | Open item | Section | Waiting for |
 |---|---|---|
-| **Google Analytics retention period** | 7 | **Jana, from the Google Analytics settings.** Do not publish a number before then |
-| Backup retention period | 7 | Jana |
-| Server log retention period | 7 | Jana (Docker log settings on the server) |
+| Legal basis for the full IP address and audited URL in the nginx logs | 4 | Jana: see the note in [legitimate-interest.md](legitimate-interest.md) |
 | Transfer clauses: EU or SDAIA's | 7 | Decision before launch, together with Bayanuk ([transfer-risk.md](transfer-risk.md), section 3) |
 | Cookie banner is live | 3, 4, 8 | Hind. The cookie wording below is only true once the banner works |
 | Short description of security measures | 7 | The team |
+
+The retention periods for Google Analytics, backups and server logs come from Jana (2026-12-23).
 
 "JX Tech Studio" is the name to use until the commercial register is issued (Jana, 2026-12-23).
 
@@ -19,7 +19,7 @@ Items marked to_confirm must be filled in before publishing:
 
 ## النسخة العربية
 
-**آخر تحديث: 23 ديسمبر 2026**
+**آخر تحديث: 24 ديسمبر 2026**
 
 ### 1. من نحن
 BoostSEO أداة مجانية لفحص تحسين محركات البحث، تديرها JX Tech Studio. الخدمة موجهة لمن هم في سن 18 سنة فأكثر.
@@ -32,7 +32,7 @@ BoostSEO أداة مجانية لفحص تحسين محركات البحث، ت�
 |---|---|
 | اسمك ونص تعليقك، ووقت الموافقة على النشر | اختيارية: فقط إذا كتبت تعليقًا |
 | الرابط الذي تطلب فحصه، ونتيجة الفحص | إلزامية لإجراء الفحص |
-| عنوان IP الخاص بك، مؤقتًا | تلقائي |
+| عنوان IP الخاص بك، مؤقتًا، ويُسجّل مع الرابط الذي تفحصه في سجلات الخادم | تلقائي |
 | بيانات الاستخدام وملفات تعريف الارتباط عبر Google Analytics وGoogle AdSense | اختيارية: فقط إذا وافقت في بانر ملفات تعريف الارتباط |
 
 لا نطلب بريدك الإلكتروني في التعليقات، ونرفض أي تعليق فيه بريد إلكتروني أو رقم جوال أو رقم هوية.
@@ -66,15 +66,16 @@ BoostSEO أداة مجانية لفحص تحسين محركات البحث، ت�
 | البيانات | مدة الحفظ |
 |---|---|
 | التعليقات | طوال مدة نشرها، وتُحذف عند طلبك أو سحب موافقتك |
-| عنوان IP | في الذاكرة فقط لمدة قصيرة لمنع تكرار الطلبات (30 أو 60 ثانية، ويُمسح مع الطلبات التالية أو عند إعادة التشغيل)، ولا يُحفظ في قاعدة البيانات |
+| عنوان IP لمنع تكرار الطلبات | في الذاكرة لمدة قصيرة (30 أو 60 ثانية، ويُمسح مع الطلبات التالية أو عند إعادة التشغيل)، ولا يُحفظ في قاعدة البيانات |
 | الرابط ونتيجة الفحص | ساعة واحدة في الذاكرة، وملف PDF يُحذف بعد إرساله |
 | سجل الحذف (بدون محتوى) | 5 سنوات ثم يُحذف تلقائيًا |
 | سجلات طلباتك | 5 سنوات من إغلاق الطلب ثم تُحذف تلقائيًا |
-| سجلات الخادم | to_confirm |
-| النسخ الاحتياطية | to_confirm |
-| Google Analytics | to_confirm: بانتظار رد جنى من إعدادات Google Analytics |
+| سجلات خادم الويب (عنوان IP كاملًا والرابط الذي تفحصه) | 14 يومًا |
+| سجلات التطبيق (وقد تتضمن عنوان IP والرابط الذي تفحصه) | من 3 إلى 4 أيام تقريبًا |
+| النسخ الاحتياطية للتعليقات | نسخة يومية تبقى 7 أيام على الخادم نفسه |
+| Google Analytics | بيانات الأحداث: شهران. بيانات المستخدم: 14 شهرًا تتجدد مع كل زيارة جديدة |
 
-الحذف نهائي من قاعدة البيانات. للأمان: انظر الإجراءات المطبقة في الخادم (to_confirm: وصف مختصر يعتمده الفريق).
+الحذف نهائي من قاعدة البيانات، وقد يبقى التعليق المحذوف في النسخ الاحتياطية حتى 7 أيام ثم تنتهي. للأمان: انظر الإجراءات المطبقة في الخادم (to_confirm: وصف مختصر يعتمده الفريق).
 
 ### 8. حقوقك
 لك الحق في: العلم، والوصول إلى بياناتك، والحصول على نسخة منها بصيغة JSON، وتصحيحها، وحذفها، وسحب موافقتك، والاعتراض على معالجتها، وتقييد معالجتها، والشكوى إلى الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا)، والتعويض وفق النظام.
@@ -95,7 +96,7 @@ BoostSEO أداة مجانية لفحص تحسين محركات البحث، ت�
 
 ## English version
 
-**Last updated: 23 December 2026**
+**Last updated: 24 December 2026**
 
 ### 1. Who we are
 BoostSEO is a free SEO audit tool run by JX Tech Studio. The service is for people aged 18 and over.
@@ -108,7 +109,7 @@ Data Protection Officer: info@jxtechstudio.com. The change log is at the end of 
 |---|---|
 | Your name, your comment and the time you agreed to publish it | Optional: only if you post a comment |
 | The URL you ask us to audit, and the audit result | Required to run the audit |
-| Your IP address, briefly | Automatic |
+| Your IP address, for a limited time; the server logs record it with the URL you audit | Automatic |
 | Usage data and cookies through Google Analytics and Google AdSense | Optional: only if you agree in the cookie banner |
 
 We do not ask for your email in comments, and we refuse any comment that contains an email address, a phone number or an ID number.
@@ -142,15 +143,16 @@ Our servers are with Hostinger in Vilnius, Lithuania, until about December 2027.
 | Data | Kept for |
 |---|---|
 | Comments | While published; deleted when you ask or withdraw consent |
-| IP address | In memory only, briefly, to limit repeated requests (30 or 60 seconds; cleared on later requests or on restart). Never written to the database |
+| IP address, to limit repeated requests | Briefly in memory (30 or 60 seconds; cleared on later requests or on restart). Never written to the database |
 | URL and audit result | One hour in memory; the PDF file is deleted after it is sent |
 | Deletion log (no content) | 5 years, then deleted automatically |
 | Records of your requests | 5 years after the request is closed, then deleted automatically |
-| Server logs | to_confirm |
-| Backups | to_confirm |
-| Google Analytics | to_confirm: waiting for Jana, from the Google Analytics settings |
+| Web server logs (your full IP address and the URL you audit) | 14 days |
+| Application logs (may include your IP address and the URL you audit) | About 3 to 4 days |
+| Backups of comments | One copy a day, kept for 7 days on the same server |
+| Google Analytics | Event data: 2 months. User data: 14 months, renewed with each new visit |
 
-Deletion from the database is permanent. Security measures on the server: to_confirm (a short description approved by the team).
+Deletion from the database is permanent. A deleted comment can stay in backups for up to 7 days, until they expire. Security measures on the server: to_confirm (a short description approved by the team).
 
 ### 8. Your rights
 You have the right to be informed, to access your data, to get a copy in JSON, to correct it, to have it deleted, to withdraw your consent, to object to processing, to restrict processing, to complain to the Saudi Data & AI Authority (SDAIA), and to compensation under the law.
@@ -188,6 +190,7 @@ Not ticked by default. Version `comment-publish-v1`:
 
 | Date | Change |
 |---|---|
+| 2026-12-24 | Retention periods added for Google Analytics, backups and server logs; the IP address and audited URL in the server logs are now stated |
 | 2026-12-23 | Analytics and advertising only with consent in the cookie banner, old comments without consent stay hidden, "JX Tech Studio" as the name of the controller |
 | 2026-12-20 | New policy: comments without email, consent to publish, refusal of contact details, old comments without consent hidden, privacy requests by email within 30 days, reports handled within 72 hours, minimum age 18 (was 13), server location, vendors and legal bases added |
 | 2026-06-27 | Previous version on the site (`frontend/src/pages/PrivacyPolicy.jsx`) |

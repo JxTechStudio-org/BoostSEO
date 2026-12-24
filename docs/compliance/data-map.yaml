@@ -4,7 +4,7 @@
 # Vendor facts come from the vendors' official pages, read on 2026-12-20 (sources below).
 project: boostseo
 version: 2
-last_updated: 2026-12-23
+last_updated: 2026-12-24
 role: controller            # ROLE-01: BoostSEO is a JX Tech Studio product
 controller:
   name: JX Tech Studio      # used until the commercial register is issued (Jana, 2026-12-23)
@@ -24,7 +24,7 @@ datasets:
       region: Vilnius
       country: LT                       # XFER-01: Lithuania, until about December 2027, may move after
       technology: SQLite file on the Docker volume boostseo_boostseo-comments-data
-      backups: on the same server        # SEC-07
+      backups: daily copy of the comments, kept 7 days on the same server   # SEC-07 (Jana, 2026-12-23)
     subjects: [visitors who post a comment]
     fields:
       - { name: id,              purpose: public_comments, legal_basis: consent, sensitive: false, required: true }
@@ -45,9 +45,10 @@ datasets:
     deletion: "hard delete with secure_delete, logged in deletion_log; backups expire on their own (see old_backups)"
     old_backups:                        # RET-04: backups that still hold commenters' emails
       decision: left to expire, not edited or deleted by hand (Jana, 2026-12-23)
-      last_backup_with_emails: to_confirm   # the last one before the release without emails is deployed
-      retention: to_confirm                 # how long the server keeps a backup (waiting for Jana)
-      expire_on: to_confirm                 # last_backup_with_emails + retention
+      retention: 7 days                 # one backup a day (Jana, 2026-12-23)
+      expire_on: 7 days after the release without emails is deployed to production
+      # The safety copy made by hand for that deploy (comments.db.before-uid-10001) also
+      # holds the emails and does not expire: delete it as security.md, section 3, says.
 
   - name: deletion_log
     classification: restricted
@@ -144,8 +145,23 @@ transient_data:
     data: [address of the connecting client or proxy, method, path, status, exception type and location]
     classification: restricted
     purpose: operations
-    retention: to_confirm               # depends on the Docker log settings on the server
+    retention: "about 3 to 4 days (container logs; Jana, 2026-12-23)"
     code: backend/app/core/log_redaction.py   # SEC-06: query strings and exception messages removed
+  # The two nginx logs below hold personal data: the full IP address next to the audited
+  # URL, which the site sends as GET /api/analyze?url=... The approved legitimate interest
+  # assessment does not cover that yet: see the note in legitimate-interest.md (CON-06, SEC-06).
+  - name: frontend_container_logs
+    data: [full visitor IP address, audited URL, time, status, referring page, browser details]
+    classification: restricted
+    purpose: operations
+    retention: "about 3 to 4 days (container logs; Jana, 2026-12-23)"
+    code: frontend/nginx.conf           # default nginx access log
+  - name: server_nginx_logs
+    data: [full visitor IP address, audited URL]   # as reported by Jana, 2026-12-23
+    classification: restricted
+    purpose: operations
+    retention: "14 days (Jana, 2026-12-23)"
+    code: nginx on the server, outside this repository
 
 purposes:                               # CON-01
   - id: public_comments
@@ -210,7 +226,8 @@ vendors:                                # VEN-01, VEN-02, BRE-05
     receives: [IP address, browser and device data, pages visited, cookies]
     country: "any country where Google or its sub-processors have facilities"
     transfer_basis: scc                 # Google Ads Data Processing Terms
-    retains_data: to_confirm            # waiting for Jana, who will read it from the GA settings
+    # From the GA settings (Jana, 2026-12-23).
+    retains_data: "event data 2 months; user data 14 months, renewed with each new visit"
     trains_on_data: to_confirm          # not stated; the "Google products & services" sharing setting to_confirm
     breach_notice: "promptly and without undue delay (Ads Data Processing Terms 7.2.1)"
     dpa_signed: false                   # accept the Ads Data Processing Terms in GA Account Settings before launch
