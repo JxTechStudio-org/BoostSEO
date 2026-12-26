@@ -1,3 +1,4 @@
+
 import React from 'react';
 import { Link } from 'react-router-dom';
 
@@ -19,7 +20,7 @@ const GUIDES = [
     },
 ];
 
-const Resources = () => {
+const Guides = () => {
     return (
         <div className="relative min-h-screen w-full flex flex-col items-center overflow-x-hidden bg-[#020617] py-20 px-4">
             <div className="stars"></div>
@@ -33,6 +34,7 @@ const Resources = () => {
                 <h1 className="text-4xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
                     SEO Guides
                 </h1>
+
                 <p className="text-gray-400 leading-relaxed mb-10 max-w-2xl">
                     Free, practical guides based on the same checks BoostSEO runs when it audits a site.
                     No sign-up, no gated content — just the fixes, explained.
@@ -45,8 +47,12 @@ const Resources = () => {
                             to={g.path}
                             className="block bg-white/5 backdrop-blur-md p-6 rounded-2xl border border-white/10 hover:border-blue-400/40 transition-all"
                         >
-                            <h2 className="text-xl font-bold text-white mb-2">{g.title}</h2>
-                            <p className="text-gray-400 text-sm">{g.desc}</p>
+                            <h2 className="text-xl font-bold text-white mb-2">
+                                {g.title}
+                            </h2>
+                            <p className="text-gray-400 text-sm">
+                                {g.desc}
+                            </p>
                         </Link>
                     ))}
                 </div>
@@ -55,4 +61,4 @@ const Resources = () => {
     );
 };
 
-export default Resources;
+export default Guides;

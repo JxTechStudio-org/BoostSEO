@@ -1,5 +1,6 @@
 from __future__ import annotations
 import asyncio
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, asdict
 from typing import List
 from urllib.parse import urljoin, urlparse
@@ -19,6 +20,10 @@ CATEGORY_ORDER = [
 
 _STATUS_SORT = {"Failed": 0, "Warning": 1, "Passed": 2}
 
+MAX_LINKS_CHECKED = 20
+
+# Called with (step, finished checks, total checks) as the audit advances.
+ProgressCallback = Callable[[str, int, int], None]
 
 
 @dataclass
@@ -312,7 +317,8 @@ async def _check_sitemap(origin: str, client: httpx.AsyncClient) -> CheckResult:
                            "Could not reach sitemap.xml.", f"{origin}/sitemap.xml", 2)
 
 
-async def _check_broken_links(soup: BeautifulSoup, base_url: str, client: httpx.AsyncClient) -> CheckResult:
+def _links_to_check(soup: BeautifulSoup, base_url: str) -> list[str]:
+    """The first MAX_LINKS_CHECKED distinct links on the page, as absolute URLs."""
     raw_hrefs = [a.get("href") for a in soup.find_all("a", href=True)]
 
     def is_checkable(href: str) -> bool:
@@ -323,13 +329,22 @@ async def _check_broken_links(soup: BeautifulSoup, base_url: str, client: httpx.
     for href in raw_hrefs:
         if not is_checkable(href):
             continue
-        full = urljoin(base_url, href)
+        try:
+            full = urljoin(base_url, href)
+        except ValueError:      # malformed, e.g. "http://[bad": reported as broken
+            full = href
         if full not in seen:
             seen.add(full)
             unique.append(full)
-        if len(unique) >= 20:
+        if len(unique) >= MAX_LINKS_CHECKED:
             break
+    return unique
 
+
+async def _check_broken_links(
+    unique: list[str], client: httpx.AsyncClient, on_checked: Callable[[], None]
+) -> CheckResult:
+    """Request every link in ``unique``, calling ``on_checked`` as each one finishes."""
     if not unique:
         return CheckResult("Broken Links", "Crawlability", "Passed",
                            "No links found to check.", "0 links", 2)
@@ -344,6 +359,8 @@ async def _check_broken_links(soup: BeautifulSoup, base_url: str, client: httpx.
             return True
         except Exception:
             return True
+        finally:
+            on_checked()
 
     results = await asyncio.gather(*[check_one(u) for u in unique])
     broken = sum(results)
@@ -357,12 +374,12 @@ async def _check_broken_links(soup: BeautifulSoup, base_url: str, client: httpx.
 
 # ── Public API ───────────────────────────────────────────────────────────────
 
-async def run_audit(html: str, url: str, response_time_ms: float) -> dict:
+def _check_page(
+    html: str, url: str, response_time_ms: float
+) -> tuple[BeautifulSoup, list[CheckResult]]:
+    """Parse the page and run every check that needs no further requests."""
     soup = BeautifulSoup(html, "lxml")
-    parsed = urlparse(url)
-    origin = f"{parsed.scheme}://{parsed.netloc}"
-
-    shallow: List[CheckResult] = [
+    return soup, [
         _check_title(soup),
         _check_meta_description(soup),
         _check_canonical(soup),
@@ -383,13 +400,42 @@ async def run_audit(html: str, url: str, response_time_ms: float) -> dict:
         _check_robots_meta(soup),
     ]
 
+
+async def run_audit(
+    html: str, url: str, response_time_ms: float, on_progress: ProgressCallback | None = None
+) -> dict:
+    report = on_progress or (lambda step, done, total: None)
+    parsed = urlparse(url)
+    origin = f"{parsed.scheme}://{parsed.netloc}"
+
+    report("checking_page", 0, 1)
+    # CPU work on up to 5 MB of HTML: run it in a thread so the server can keep
+    # answering other requests, the progress polling included.
+    soup, shallow = await asyncio.to_thread(_check_page, html, url, response_time_ms)
+
+    links = _links_to_check(soup, url)
+    total = 2 + len(links)              # robots.txt, sitemap.xml and each link
+    finished = 0
+    report("checking_links", 0, total)
+
+    def on_checked() -> None:
+        nonlocal finished
+        finished += 1
+        report("checking_links", finished, total)
+
+    async def counted(check: Awaitable[CheckResult]) -> CheckResult:
+        result = await check
+        on_checked()
+        return result
+
     async with httpx.AsyncClient(follow_redirects=False, timeout=10.0) as client:
         deep = list(await asyncio.gather(
-            _check_robots_txt(origin, client),
-            _check_sitemap(origin, client),
-            _check_broken_links(soup, url, client),
+            counted(_check_robots_txt(origin, client)),
+            counted(_check_sitemap(origin, client)),
+            _check_broken_links(links, client, on_checked),
         ))
 
+    report("scoring", 0, 1)
     all_checks: List[CheckResult] = shallow + deep
 
     categories = []

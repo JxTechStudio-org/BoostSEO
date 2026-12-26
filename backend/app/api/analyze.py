@@ -1,4 +1,4 @@
-"""SEO analysis endpoints: live audit and downloadable PDF report."""
+"""SEO analysis endpoints: background audit with progress, live audit and PDF report."""
 import os
 import tempfile
 from datetime import date
@@ -6,10 +6,12 @@ from urllib.parse import urlparse
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
+from pydantic import BaseModel
 from starlette.background import BackgroundTask
 
-from app.core import audit_cache
+from app.core import audit_cache, job_store
 from app.core.rate_limit import RateLimiter, client_ip
+from app.services.analysis_runner import start_analysis
 from app.services.fetcher import fetch_and_audit
 from app.services.pdf_report import build_pdf
 
@@ -19,6 +21,12 @@ router = APIRouter()
 # to 10 requests per minute to keep one caller from overloading the backend.
 _analyze_limiter = RateLimiter(max_calls=10, window_seconds=60)
 _pdf_limiter = RateLimiter(max_calls=10, window_seconds=60)
+# Reading a job's progress is cheap: enough for two tabs polling every second.
+_poll_limiter = RateLimiter(max_calls=120, window_seconds=60)
+
+
+class AnalyzeRequest(BaseModel):
+    url: str
 
 
 def _report_filename(url: str) -> str:
@@ -27,6 +35,35 @@ def _report_filename(url: str) -> str:
     return f"SEO_Report_{host}_{date.today().isoformat()}.pdf"
 
 
+@router.post("/analyze", status_code=202)
+async def start_analysis_endpoint(body: AnalyzeRequest, request: Request) -> dict:
+    """Start analyzing the URL in the background and return the job id at once.
+
+    The URL travels in the body, so it never reaches the access log
+    (COMPLIANCE: SEC-06). Shares its rate limit with GET /analyze.
+    """
+    _analyze_limiter.check(client_ip(request))
+    try:
+        return {"job_id": start_analysis(body.url)}
+    except job_store.TooManyJobsError:
+        raise HTTPException(status_code=503, detail="The server is busy. Please try again shortly.")
+
+
+@router.get("/analyze/{job_id}")
+async def analysis_status(job_id: str, request: Request) -> dict:
+    """Return the progress of a running analysis, or its result or error."""
+    _poll_limiter.check(client_ip(request))
+    job = job_store.get_job(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="Analysis expired. Please run it again.")
+    if job.status == "done":
+        return {"status": "done", "progress": job.progress, "result": job.result}
+    if job.status == "failed":
+        return {"status": "failed", "error": job.error}
+    return {"status": "running", "progress": job.progress, "step": job.step}
+
+
+# Kept until the frontend moves to POST /analyze; to be removed after that.
 @router.get("/analyze")
 async def analyze_endpoint(url: str, request: Request) -> dict:
     """Fetch ``url``, store the result, and return the audit plus its report id.

@@ -1,11 +1,16 @@
-import re
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.services.comments_store import CommentsStore
+from app.core.contact_filter import CONTACT_DETAILS_MESSAGE, contains_contact_details
+from app.services.comments_store import (
+    BODY_MAX_LENGTH,
+    CONSENT_VERSION,
+    NAME_MAX_LENGTH,
+    CommentsStore,
+)
 
 router = APIRouter()
 
@@ -13,8 +18,6 @@ RATE_LIMIT_SECONDS = 30
 _last_submission: dict[str, float] = {}
 
 _store = CommentsStore()
-
-_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 def get_store() -> CommentsStore:
@@ -40,12 +43,17 @@ def _client_ip(request: Request) -> str:
 
 
 class CommentIn(BaseModel):
-    name: str = Field(..., max_length=100)
-    email: str = Field(..., max_length=200)
-    body: str = Field(..., max_length=2000)
+    # COMPLIANCE: DATA-01 - email is no longer collected. Unknown fields, including an
+    # "email" sent by an older frontend, are ignored and never stored.
+    model_config = ConfigDict(extra="ignore")
+
+    name: str = Field(..., max_length=NAME_MAX_LENGTH)
+    body: str = Field(..., max_length=BODY_MAX_LENGTH)
+    # COMPLIANCE: CON-02, DIS-01 - publishing needs the visitor's explicit consent.
+    consent: bool = Field(..., strict=True)
     website: str = Field(default="", max_length=200)
 
-    @field_validator("name", "email", "body")
+    @field_validator("name", "body")
     @classmethod
     def not_blank(cls, v: str) -> str:
         v = v.strip()
@@ -53,11 +61,19 @@ class CommentIn(BaseModel):
             raise ValueError("must not be empty")
         return v
 
-    @field_validator("email")
+    @field_validator("name", "body")
     @classmethod
-    def valid_email_shape(cls, v: str) -> str:
-        if not _EMAIL_RE.match(v):
-            raise ValueError("must be a valid email address")
+    def no_contact_details(cls, v: str) -> str:
+        # COMPLIANCE: DIS-04 - comments are public, so contact details are refused.
+        if contains_contact_details(v):
+            raise ValueError(CONTACT_DETAILS_MESSAGE)
+        return v
+
+    @field_validator("consent")
+    @classmethod
+    def consent_given(cls, v: bool) -> bool:
+        if v is not True:
+            raise ValueError("You must agree to publish your name and comment.")
         return v
 
 
@@ -85,7 +101,7 @@ def create_comment(
             "id": 0,
             "name": payload.name,
             "body": payload.body,
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
         }
 
     client_ip = _client_ip(request)
@@ -104,7 +120,10 @@ def create_comment(
         raise HTTPException(status_code=429, detail="Please wait before commenting again.")
 
     try:
-        comment = store.insert_comment(payload.name, payload.email, payload.body)
+        # COMPLIANCE: CON-03 - the consent text version and time are stored with the comment.
+        comment = store.insert_comment(
+            payload.name, payload.body, consent_version=CONSENT_VERSION
+        )
     except Exception:
         raise HTTPException(status_code=500, detail="Could not save comment.")
 
