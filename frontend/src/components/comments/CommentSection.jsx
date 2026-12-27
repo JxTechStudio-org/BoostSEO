@@ -60,8 +60,8 @@ const CommentSection = () => {
 
     useEffect(() => {
         getComments()
-            .then((data) => setComments(data))
-            .catch(() => {});
+           .then((data) => setComments(data))
+.catch(() => {});
     }, []);
 
     const handleSubmit = async (e) => {
@@ -218,23 +218,34 @@ const CommentSection = () => {
             </p>
 
             <div className="space-y-3">
-                {comments.map((c) => (
-                    <div
-                        key={c.id}
-                        className="bg-white/5 p-4 rounded-xl border border-white/10"
-                    >
-                        <div className="flex justify-between items-baseline mb-1">
-                            <span className="text-white font-semibold text-sm">
-                                {c.name}
-                            </span>
-                            <span className="text-gray-500 text-xs">
-                                {new Date(c.created_at).toLocaleDateString()}
-                            </span>
-                        </div>
-
-                        <p className="text-gray-300 text-sm">{c.body}</p>
+                {comments.length === 0 ? (
+                    <div className="bg-white/5 p-6 rounded-xl border border-white/10 text-center">
+                        <p className="text-white font-semibold mb-1">
+                            No comments yet
+                        </p>
+                        <p className="text-gray-400 text-sm">
+                            Be the first to share your feedback!
+                        </p>
                     </div>
-                ))}
+                ) : (
+                    comments.map((c) => (
+                        <div
+                            key={c.id}
+                            className="bg-white/5 p-4 rounded-xl border border-white/10"
+                        >
+                            <div className="flex justify-between items-baseline mb-1">
+                                <span className="text-white font-semibold text-sm">
+                                    {c.name}
+                                </span>
+                                <span className="text-gray-500 text-xs">
+                                    {new Date(c.created_at).toLocaleDateString()}
+                                </span>
+                            </div>
+
+                            <p className="text-gray-300 text-sm">{c.body}</p>
+                        </div>
+                    ))
+                )}
             </div>
         </div>
     );
