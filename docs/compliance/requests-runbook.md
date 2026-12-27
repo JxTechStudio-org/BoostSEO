@@ -1,6 +1,6 @@
 # Privacy Requests Runbook
 
-Rules: RGT-01 to RGT-05, CON-05, DIS-04, RET-03, RET-05 · Last updated: 2026-12-23
+Rules: RGT-01 to RGT-05, CON-05, DIS-04, RET-03, RET-05 · Last updated: 2026-12-24
 
 Requests arrive by email to **info@jxtechstudio.com**. There is no public endpoint: the team handles them with a command-line tool inside the backend container. Exercising rights is free.
 
@@ -75,4 +75,4 @@ Closed requests, `deletion_log` and `data_actions_log` are kept for 5 years and 
 
 `delete` removes the row with SQLite's secure delete and logs it in `deletion_log`: a reference such as `comment:12`, the category, the reason and the time, never the content. The log is kept for 5 years and then deleted automatically.
 
-Backups on the server are **not** changed: a deleted comment stays in older backups until they expire on their own (Jana, 2026-12-23). The period is to_confirm in [data-map.yaml](data-map.yaml) (RET-04, SEC-07).
+Backups on the server are **not** changed: a deleted comment stays in older backups until they expire on their own. Backups are made daily and kept for 7 days (Jana, 2026-12-23), so the last copy is gone within 7 days of the deletion (RET-04, SEC-07). Say this when you reply to a deletion request.

@@ -1,6 +1,6 @@
 # Breach Response Runbook
 
-Rules: BRE-01 to BRE-06 · Last updated: 2026-12-23
+Rules: BRE-01 to BRE-06 · Last updated: 2026-12-24
 
 ## Contacts
 
@@ -13,9 +13,9 @@ Rules: BRE-01 to BRE-06 · Last updated: 2026-12-23
 | Account on dgp.sdaia.gov.sa | Not registered yet: needs a commercial register, and is required before launch. Without it we cannot submit a notification (BRE-01, DOC-03). |
 
 ## What could be exposed
-- The `comments` table: names, comment text, dates and consent records. Emails are no longer stored once the release without them is deployed, but backups made before that deploy still contain them until they expire (`old_backups` in data-map.yaml).
+- The `comments` table: names, comment text, dates and consent records. Emails are no longer stored once the release without them is deployed, but backups made before that deploy still contain them until they expire, 7 days after the deploy (`old_backups` in data-map.yaml).
 - The `data_subject_requests` and `deletion_log` tables: request types, dates and comment ids.
-- Server logs, and audit results held in memory.
+- Server logs, and audit results held in memory. The nginx logs hold full IP addresses with the audited URLs: 14 days on the server, about 3 to 4 days in the frontend container.
 - See [data-map.yaml](data-map.yaml) for the full list.
 
 ## Steps

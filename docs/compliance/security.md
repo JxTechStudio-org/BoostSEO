@@ -1,6 +1,6 @@
 # Security
 
-Rules: SEC-01 to SEC-07, DEV-01 · Last updated: 2026-12-23
+Rules: SEC-01 to SEC-07, DEV-01 · Last updated: 2026-12-24
 
 "to_confirm" means the repository cannot show it and Jana checks it on the server.
 
@@ -38,6 +38,7 @@ No NCA control mapping or ISO 27001 certification exists yet. Present controls:
 | Mapping to NCA controls or ISO 27001 | SEC-01 |
 | Encryption at rest for the database and backups | SEC-02 |
 | Server access list, and removal of leavers' access | SEC-03: to_confirm |
+| Redaction in the nginx logs: they hold the full IP address and the audited URL for 14 days on the server and about 3 to 4 days in the frontend container (Jana, 2026-12-23) | SEC-06 |
 | Tamper-proof audit log of access to and changes of personal data | SEC-04 |
 | Backups off the server, encrypted, with a tested restore | SEC-07 |
 | Dependency and secret scanning in CI | DEV-02 |
@@ -105,9 +106,9 @@ Use `docker exec` without `-u 0` for every later command, so no file in the volu
 
 ## 4. Backups (SEC-07)
 
-Backups are kept on the same server as the data, so one incident can destroy both. Their schedule, retention, encryption and a restore test are to_confirm (Jana).
+Backups are kept on the same server as the data, so one incident can destroy both. The comments are copied once a day and each copy is kept for 7 days (Jana, 2026-12-23). Encryption and a restore test are to_confirm.
 
-Backups made before the release without emails is deployed still contain commenters' emails. **Decision (Jana, 2026-12-23):** they are left to expire on their own. The expiry date is recorded in [data-map.yaml](data-map.yaml) (`old_backups`): to_confirm. If such a backup is ever restored, the app removes the emails again and hides the old comments when it starts, but comments deleted since that backup come back and must be deleted again.
+Backups made before the release without emails is deployed still contain commenters' emails. **Decision (Jana, 2026-12-23):** they are left to expire on their own. The last of them expires 7 days after that release is deployed to production (`old_backups` in [data-map.yaml](data-map.yaml)). The safety copy from section 3 does not expire: it must be deleted by hand. If such a backup is ever restored, the app removes the emails again and hides the old comments when it starts, but comments deleted since that backup come back and must be deleted again.
 
 ## 5. Known limitations
 
