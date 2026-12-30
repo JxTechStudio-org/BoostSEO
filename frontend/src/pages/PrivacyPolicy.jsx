@@ -148,6 +148,11 @@ const PrivacyPolicy = () => {
                                 <strong className="text-white">Privacy request records:</strong> Retained for
                                 five years after the request is closed.
                             </li>
+                            <li>
+                                <strong className="text-white">Google Analytics:</strong> Event data is retained
+                                for two months, while user data is retained for 14 months and renewed with
+                                each new visit.
+                            </li>
                         </ul>
                         <p className="mt-3">
                             Deletion of comments from the database is permanent.
