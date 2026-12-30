@@ -8,7 +8,7 @@ const PrivacyPolicy = () => {
             <div className="stars"></div>
             <div className="twinkling"></div>
 
-            <div className="relative z-10 w-full max-w-4xl bg-white/5 backdrop-blur-xl p-8 md:p-12 rounded-3xl border border-white/10 shadow-2xl">
+            <div className="relative z-10 w-full max-w-4xl bg-white/5 p-8 md:p-12 rounded-3xl border border-white/10 shadow-2xl">
                 <Link to="/" className="text-blue-400 hover:text-blue-300 mb-8 inline-block transition-colors font-medium">
                     ← Back to BoostSEO
                 </Link>
