@@ -8,7 +8,7 @@ const PrivacyPolicy = () => {
             <div className="stars"></div>
             <div className="twinkling"></div>
 
-            <div className="relative z-10 w-full max-w-4xl bg-white/5 backdrop-blur-xl p-8 md:p-12 rounded-3xl border border-white/10 shadow-2xl">
+            <div className="relative z-10 w-full max-w-4xl bg-white/5 p-8 md:p-12 rounded-3xl border border-white/10 shadow-2xl">
                 <Link to="/" className="text-blue-400 hover:text-blue-300 mb-8 inline-block transition-colors font-medium">
                     ← Back to BoostSEO
                 </Link>
@@ -147,6 +147,11 @@ const PrivacyPolicy = () => {
                             <li>
                                 <strong className="text-white">Privacy request records:</strong> Retained for
                                 five years after the request is closed.
+                            </li>
+                            <li>
+                                <strong className="text-white">Google Analytics:</strong> Event data is retained
+                                for two months, while user data is retained for 14 months and renewed with
+                                each new visit.
                             </li>
                         </ul>
                         <p className="mt-3">
